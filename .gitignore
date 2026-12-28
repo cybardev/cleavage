@@ -3,3 +3,10 @@
 
 # tempfiles
 .tmp
+
+# local secrets
+.env
+.env.*
+.dev.vars
+node_modules
+.wrangler

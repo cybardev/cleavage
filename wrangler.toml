@@ -1,0 +1,18 @@
+name = "cleavage"
+main = "./src/server.js"
+compatibility_date = "2025-03-24"
+
+# Create with: wrangler kv namespace create ALTERS
+[[kv_namespaces]]
+binding = "ALTERS"
+id = "replace-with-kv-namespace-id"
+
+# Create with: wrangler r2 bucket create alters-avatars
+[[r2_buckets]]
+binding = "AVATARS"
+bucket_name = "alters-avatars"
+
+# Secrets (put in .dev.vars locally, wrangler secret put in production):
+# DISCORD_TOKEN
+# DISCORD_PUBLIC_KEY
+# DISCORD_APPLICATION_ID

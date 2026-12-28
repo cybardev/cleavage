@@ -1,0 +1,20 @@
+{
+  "name": "cleavage",
+  "version": "0.0.1",
+  "description": "Minimal plural alter proxy Discord bot on Cloudflare Workers",
+  "type": "module",
+  "private": true,
+  "main": "src/server.js",
+  "scripts": {
+    "start": "wrangler dev",
+    "register": "node src/register.js",
+    "publish": "wrangler deploy"
+  },
+  "license": "MIT",
+  "dependencies": {
+    "discord-interactions": "^4.0.0"
+  },
+  "devDependencies": {
+    "wrangler": "^3.0.1"
+  }
+}
