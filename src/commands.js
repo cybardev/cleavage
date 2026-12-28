@@ -1,0 +1,59 @@
+const TYPES = Object.freeze({
+  attachment: 11,
+  string: 3,
+});
+
+const REGISTER_COMMAND = {
+  name: "register",
+  description: "Register or update an alter.",
+  options: [
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Alter name",
+      required: true,
+    },
+    {
+      type: TYPES.attachment,
+      name: "picture",
+      description: "Profile picture (defaults to your Discord avatar)",
+      required: false,
+    },
+  ],
+};
+
+const SAY_COMMAND = {
+  name: "say",
+  description: "Send a message as a registered alter.",
+  options: [
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Alter name",
+      required: true,
+      autocomplete: true,
+    },
+    {
+      type: TYPES.string,
+      name: "message",
+      description: "Message to send",
+      required: true,
+    },
+  ],
+};
+
+const RM_COMMAND = {
+  name: "rm",
+  description: "Remove a registered alter.",
+  options: [
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Alter name",
+      required: true,
+      autocomplete: true,
+    },
+  ],
+};
+
+export const SLASH_COMMANDS = [REGISTER_COMMAND, SAY_COMMAND, RM_COMMAND];
