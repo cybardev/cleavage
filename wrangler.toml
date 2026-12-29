@@ -5,7 +5,7 @@ compatibility_date = "2025-03-24"
 # Create with: wrangler kv namespace create ALTERS
 [[kv_namespaces]]
 binding = "ALTERS"
-id = "replace-with-kv-namespace-id"
+id = "6beaa288e4a24ce7ab659a46ff718bb4"
 
 # Create with: wrangler r2 bucket create alters-avatars
 [[r2_buckets]]
