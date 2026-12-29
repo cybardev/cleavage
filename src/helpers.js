@@ -10,7 +10,7 @@ export const EVERYWHERE = {
 };
 
 export const MAX_ALTERS = 32;
-export const RATE_LIMIT_MAX = 30;
+export const RATE_LIMIT_MAX = 32;
 export const RATE_LIMIT_WINDOW_SECONDS = 60;
 
 export const json = (body, status = 200) =>
