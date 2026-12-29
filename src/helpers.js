@@ -95,7 +95,9 @@ const interactionWebhook = (env, interaction, suffix = "") =>
 export const editOriginal = (env, interaction, content) =>
   discord(env, interactionWebhook(env, interaction, "/messages/@original"), {
     method: "PATCH",
-    body: JSON.stringify({ content }),
+    body: JSON.stringify(
+      typeof content === "string" ? { content } : content,
+    ),
   });
 
 export const deleteOriginal = (env, interaction) =>

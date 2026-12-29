@@ -52,9 +52,19 @@ export async function handleSay(interaction, env, ctx) {
           return;
         }
 
-        // DM fallback: no webhooks allowed, send bold-name text.
+        // DM/group DM fallback: no webhooks allowed, show alter via embed author.
         if (!interaction.guild_id) {
-          await editOriginal(env, interaction, `**${name}:** ${message}`);
+          await editOriginal(env, interaction, {
+            embeds: [
+              {
+                author: {
+                  name: name.slice(0, 256),
+                  icon_url: alter.avatarUrl,
+                },
+                description: message.slice(0, 4096),
+              },
+            ],
+          });
           return;
         }
 
