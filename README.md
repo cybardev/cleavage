@@ -1,6 +1,6 @@
 # cleavage
 
-Minimal plural alter proxy Discord bot on Cloudflare Workers.
+Minimal plural alter proxy Discord bot on Cloudflare Workers
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
@@ -57,3 +57,7 @@ Alters are scoped per user, shared across all guilds and DMs:
 - Rate-limit counters use `ratelimit:<user_id>:<window>` with short TTL.
 
 Limits: max 32 alters per user; max 32 commands/minute per user.
+
+## License
+
+[GPL-3.0-only](LICENSE)

@@ -10,7 +10,7 @@
     "register": "node src/register.js",
     "publish": "wrangler deploy"
   },
-  "license": "MIT",
+  "license": "GPL-3.0-only",
   "dependencies": {
     "discord-interactions": "^4.0.0"
   },
