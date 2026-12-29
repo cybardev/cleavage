@@ -1,0 +1,104 @@
+export const TYPES = Object.freeze({
+  attachment: 11,
+  string: 3,
+});
+
+// Installable to guilds and users; usable in guilds, bot DMs, and private channels.
+export const EVERYWHERE = {
+  integration_types: [0, 1],
+  contexts: [0, 1, 2],
+};
+
+export const MAX_ALTERS = 32;
+export const RATE_LIMIT_MAX = 30;
+export const RATE_LIMIT_WINDOW_SECONDS = 60;
+
+export const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json;charset=UTF-8" },
+  });
+
+export const userOf = (interaction) =>
+  interaction.member?.user || interaction.user;
+export const ownerIdOf = (interaction) => userOf(interaction)?.id;
+
+export const alterPrefix = (ownerId) => `${ownerId}:`;
+export const alterKey = (ownerId, name) =>
+  `${alterPrefix(ownerId)}${encodeURIComponent(name)}`;
+
+export const avatarKey = (ownerId, name, version) =>
+  `avatars/${ownerId}/${encodeURIComponent(name)}/${version}`;
+
+export function parseAlter(raw) {
+  if (!raw) return null;
+  try {
+    const data = JSON.parse(raw);
+    if (
+      typeof data?.ownerId === "string" &&
+      typeof data?.avatarUrl === "string" &&
+      typeof data?.r2Key === "string"
+    ) {
+      return data;
+    }
+  } catch {
+    // Ignore malformed/legacy values.
+  }
+  return null;
+}
+
+export async function withinRateLimit(env, ownerId) {
+  const window = Math.floor(
+    Date.now() / (RATE_LIMIT_WINDOW_SECONDS * 1000),
+  );
+  const key = `ratelimit:${ownerId}:${window}`;
+  const count = Number(await env.ALTERS.get(key)) || 0;
+  if (count >= RATE_LIMIT_MAX) return false;
+  await env.ALTERS.put(key, String(count + 1), {
+    expirationTtl: RATE_LIMIT_WINDOW_SECONDS * 2,
+  });
+  return true;
+}
+
+export function userAvatarUrl(user) {
+  if (user.avatar) {
+    const ext = user.avatar.startsWith("a_") ? "gif" : "png";
+    return `https://cdn.discordapp.com/avatars/${user.id}/${user.avatar}.${ext}?size=256`;
+  }
+  const index =
+    user.discriminator && user.discriminator !== "0"
+      ? Number(user.discriminator) % 5
+      : Number((BigInt(user.id) >> 22n) % 6n);
+  return `https://cdn.discordapp.com/embed/avatars/${index}.png`;
+}
+
+export async function discord(env, path, init = {}) {
+  const response = await fetch(`https://discord.com/api/v10${path}`, {
+    ...init,
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bot ${env.DISCORD_TOKEN}`,
+    },
+  });
+  if (!response.ok) {
+    throw new Error(
+      `Discord ${init.method || "GET"} ${path}: ${response.status} ${await response.text()}`,
+    );
+  }
+  if (response.status === 204) return null;
+  return response.json().catch(() => null);
+}
+
+const interactionWebhook = (env, interaction, suffix = "") =>
+  `/webhooks/${env.DISCORD_APPLICATION_ID}/${interaction.token}${suffix}`;
+
+export const editOriginal = (env, interaction, content) =>
+  discord(env, interactionWebhook(env, interaction, "/messages/@original"), {
+    method: "PATCH",
+    body: JSON.stringify({ content }),
+  });
+
+export const deleteOriginal = (env, interaction) =>
+  discord(env, interactionWebhook(env, interaction, "/messages/@original"), {
+    method: "DELETE",
+  });

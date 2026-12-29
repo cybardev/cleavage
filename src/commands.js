@@ -1,11 +1,9 @@
-const TYPES = Object.freeze({
-  attachment: 11,
-  string: 3,
-});
+import { EVERYWHERE, TYPES } from "./helpers.js";
 
 const REGISTER_COMMAND = {
   name: "register",
-  description: "Register or update an alter.",
+  description: "Register or update your alter.",
+  ...EVERYWHERE,
   options: [
     {
       type: TYPES.string,
@@ -24,7 +22,8 @@ const REGISTER_COMMAND = {
 
 const SAY_COMMAND = {
   name: "say",
-  description: "Send a message as a registered alter.",
+  description: "Send a message as your registered alter.",
+  ...EVERYWHERE,
   options: [
     {
       type: TYPES.string,
@@ -44,7 +43,8 @@ const SAY_COMMAND = {
 
 const RM_COMMAND = {
   name: "rm",
-  description: "Remove a registered alter.",
+  description: "Remove your registered alter.",
+  ...EVERYWHERE,
   options: [
     {
       type: TYPES.string,
