@@ -5,10 +5,10 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
 - `/register name:<name> [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. If `picture` omitted, uses invoking user's Discord avatar.
-- `/say name:<name> message:<text>` — sends as your alter in server channels (or `**name:** message` in DMs).
+- `/say name:<name> message:<text>` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs).
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds.
 
-Commands register for guild + user install and all contexts. `/register` and `/rm` work everywhere; `/say` uses webhooks in server channels and plain bold-name text fallback in DMs (Discord disallows webhooks there).
+Commands register for guild + user install and all contexts. `/register` and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
 
 > [!CAUTION]
 > The JS code in [src/](src) was generated via `~deepseek/deepseek-flash-latest` on OpenRouter. I will do a full-human Rust rewrite sometime in the future, when Rust hits stable on Cloudflare Workers ([developers.cloudflare.com/workers/languages/rust](https://developers.cloudflare.com/workers/languages/rust)).
