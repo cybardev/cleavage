@@ -10,6 +10,9 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 
 Commands register for guild + user install and all contexts. `/register` and `/rm` work everywhere; `/say` uses webhooks in server channels and plain bold-name text fallback in DMs (Discord disallows webhooks there).
 
+> [!CAUTION]
+> The JS code in [src/](src) was generated via `~deepseek/deepseek-flash-latest` on OpenRouter. I will do a full-human Rust rewrite sometime in the future, when Rust hits stable on Cloudflare Workers ([developers.cloudflare.com/workers/languages/rust](https://developers.cloudflare.com/workers/languages/rust)).
+
 ## Setup
 
 1. Create Discord app. Enable `applications.commands` scope and `bot` with:
