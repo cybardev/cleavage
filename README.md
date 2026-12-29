@@ -4,9 +4,11 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers.
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
-- `/register name:<name> [picture:<image>]` — stores the image in R2 and `{ name: avatarUrl }` in KV. If `picture` omitted, uses invoking user's Discord avatar. Existing names are updated in place.
-- `/say name:<name> message:<text>` — sends the message as that alter via a temporary channel webhook (name + avatar).
-- `/rm name:<name>` — deletes the alter from KV and R2. Idempotent: removing a missing alter still succeeds.
+- `/register name:<name> [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. If `picture` omitted, uses invoking user's Discord avatar.
+- `/say name:<name> message:<text>` — sends as your alter in server channels (or `**name:** message` in DMs).
+- `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds.
+
+Commands register for guild + user install and all contexts. `/register` and `/rm` work everywhere; `/say` uses webhooks in server channels and plain bold-name text fallback in DMs (Discord disallows webhooks there).
 
 ## Setup
 
@@ -46,6 +48,12 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers.
 
 ## Storage layout
 
-- KV `ALTERS`: `alter name` -> `https://<worker>/avatars/<encoded name>`
-- R2 `AVATARS`: `avatars/<encoded name>` -> image bytes
-- `GET /avatars/<name>` serves the image from R2.
+Alters are scoped per user, shared across all guilds and DMs:
+
+- KV `ALTERS` key: `<user_id>:<encoded alter name>`
+- KV `ALTERS` value: JSON `{ ownerId, avatarUrl, r2Key }`
+- R2 `AVATARS` key: `avatars/<user_id>/<encoded alter name>/<version>`
+- `GET /avatars/...` serves the image from R2.
+- Rate-limit counters use `ratelimit:<user_id>:<window>` with short TTL.
+
+Limits: max 32 alters per user; max 32 commands/minute per user.
