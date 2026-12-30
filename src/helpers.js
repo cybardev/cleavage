@@ -42,6 +42,8 @@ export function parseAlter(raw) {
       return {
         ...data,
         pronouns: typeof data.pronouns === "string" ? data.pronouns : "",
+        description:
+          typeof data.description === "string" ? data.description : "",
       };
     }
   } catch {

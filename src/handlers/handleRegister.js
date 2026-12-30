@@ -50,6 +50,10 @@ export async function handleRegister(request, interaction, env, ctx) {
           opts.pronouns !== undefined
             ? String(opts.pronouns).trim()
             : old?.pronouns || "";
+        const description =
+          opts.description !== undefined
+            ? String(opts.description).trim()
+            : old?.description || "";
 
         // Enforce per-user quota on new alters only.
         if (!old) {
@@ -92,7 +96,13 @@ export async function handleRegister(request, interaction, env, ctx) {
         try {
           await env.ALTERS.put(
             key,
-            JSON.stringify({ ownerId, avatarUrl, r2Key, pronouns }),
+            JSON.stringify({
+              ownerId,
+              avatarUrl,
+              r2Key,
+              pronouns,
+              description,
+            }),
           );
         } catch (err) {
           if (uploadedR2Key) {

@@ -18,6 +18,12 @@ const REGISTER_COMMAND = {
       required: false,
     },
     {
+      type: TYPES.string,
+      name: "description",
+      description: "Optional description shown in /ls",
+      required: false,
+    },
+    {
       type: TYPES.attachment,
       name: "picture",
       description: "Profile picture (defaults to your Discord avatar)",
