@@ -50,6 +50,12 @@ const SAY_COMMAND = {
       description: "Optional message link to quote above your message",
       required: false,
     },
+    {
+      type: TYPES.attachment,
+      name: "attachment",
+      description: "Optional attachment to send with the message",
+      required: false,
+    },
   ],
 };
 

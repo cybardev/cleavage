@@ -14,6 +14,13 @@ import {
   withinRateLimit,
 } from "../helpers.js";
 
+function payloadForm(payload, file) {
+  const form = new FormData();
+  form.append("payload_json", JSON.stringify(payload));
+  form.append("files[0]", file.blob, file.filename);
+  return form;
+}
+
 export async function handleSay(interaction, env, ctx) {
   const opts = Object.fromEntries(
     (interaction.data.options || []).map((o) => [o.name, o.value]),
@@ -22,6 +29,8 @@ export async function handleSay(interaction, env, ctx) {
   const message = String(opts.message || "");
   const reply = String(opts.reply || "").trim();
   const body = reply ? `> re: ${reply}\n${message}` : message;
+  const attachment =
+    interaction.data.resolved?.attachments?.[opts.attachment];
   const ownerId = ownerIdOf(interaction);
 
   if (!name || !message || !ownerId) {
@@ -57,9 +66,24 @@ export async function handleSay(interaction, env, ctx) {
 
         const displayName = alterDisplayName(name, alter);
 
+        let file;
+        if (attachment) {
+          const response = await fetch(attachment.url);
+          if (!response.ok) throw new Error("Could not download attachment.");
+          file = {
+            filename: attachment.filename || "attachment",
+            blob: new Blob([await response.arrayBuffer()], {
+              type:
+                attachment.content_type ||
+                response.headers.get("content-type") ||
+                "application/octet-stream",
+            }),
+          };
+        }
+
         // DM/group DM fallback: no webhooks allowed, show alter via embed author.
         if (!interaction.guild_id) {
-          await editOriginal(env, interaction, {
+          const payload = {
             embeds: [
               {
                 author: {
@@ -69,7 +93,13 @@ export async function handleSay(interaction, env, ctx) {
                 description: body.slice(0, 4096),
               },
             ],
-          });
+          };
+          if (file) {
+            payload.attachments = [{ id: 0, filename: file.filename }];
+            await editOriginal(env, interaction, payloadForm(payload, file));
+          } else {
+            await editOriginal(env, interaction, payload);
+          }
           return;
         }
 
@@ -83,14 +113,20 @@ export async function handleSay(interaction, env, ctx) {
           },
         );
 
+        const payload = {
+          content: body.slice(0, 2000),
+          username: displayName.slice(0, 80),
+          avatar_url: alter.avatarUrl,
+          allowed_mentions: { parse: [] },
+        };
+        if (file) {
+          payload.attachments = [{ id: 0, filename: file.filename }];
+        }
         await discord(env, `/webhooks/${webhook.id}/${webhook.token}`, {
           method: "POST",
-          body: JSON.stringify({
-            content: body.slice(0, 2000),
-            username: displayName.slice(0, 80),
-            avatar_url: alter.avatarUrl,
-            allowed_mentions: { parse: [] },
-          }),
+          body: file
+            ? payloadForm(payload, file)
+            : JSON.stringify(payload),
         });
 
         await discord(env, `/webhooks/${webhook.id}/${webhook.token}`, {
