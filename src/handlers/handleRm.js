@@ -3,6 +3,7 @@ import {
   InteractionResponseType,
 } from "discord-interactions";
 import {
+  activeKey,
   alterDisplayName,
   alterKey,
   editOriginal,
@@ -45,6 +46,9 @@ export async function handleRm(interaction, env, ctx) {
         await env.ALTERS.delete(key);
         if (alter?.r2Key) {
           await env.AVATARS.delete(alter.r2Key);
+        }
+        if ((await env.ALTERS.get(activeKey(ownerId))) === name) {
+          await env.ALTERS.delete(activeKey(ownerId));
         }
         await editOriginal(
           env,
