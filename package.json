@@ -6,7 +6,7 @@
   "private": true,
   "main": "src/server.js",
   "scripts": {
-    "start": "wrangler dev",
+    "start": "wrangler dev --env-file .env",
     "register": "node src/register.js",
     "publish": "wrangler deploy"
   },

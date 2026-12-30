@@ -25,7 +25,7 @@ Commands register for guild + user install and all contexts. `/register` and `/r
    npx wrangler r2 bucket create alters-avatars
    ```
    Put the KV namespace `id` into `wrangler.toml`.
-3. Copy `example.dev.vars` to `.dev.vars` and fill:
+3. Copy `example.env` to `.env` and fill:
    ```
    DISCORD_APPLICATION_ID=...
    DISCORD_PUBLIC_KEY=...

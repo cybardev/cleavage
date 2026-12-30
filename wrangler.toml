@@ -12,7 +12,7 @@ id = "6beaa288e4a24ce7ab659a46ff718bb4"
 binding = "AVATARS"
 bucket_name = "alters-avatars"
 
-# Secrets (put in .dev.vars locally, wrangler secret put in production):
+# Secrets (put in .env locally, wrangler secret put in production):
 # DISCORD_TOKEN
 # DISCORD_PUBLIC_KEY
 # DISCORD_APPLICATION_ID
