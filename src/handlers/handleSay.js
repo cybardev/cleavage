@@ -3,6 +3,7 @@ import {
   InteractionResponseType,
 } from "discord-interactions";
 import {
+  alterDisplayName,
   alterKey,
   deleteOriginal,
   discord,
@@ -52,13 +53,15 @@ export async function handleSay(interaction, env, ctx) {
           return;
         }
 
+        const displayName = alterDisplayName(name, alter);
+
         // DM/group DM fallback: no webhooks allowed, show alter via embed author.
         if (!interaction.guild_id) {
           await editOriginal(env, interaction, {
             embeds: [
               {
                 author: {
-                  name: name.slice(0, 256),
+                  name: displayName.slice(0, 256),
                   icon_url: alter.avatarUrl,
                 },
                 description: message.slice(0, 4096),
@@ -82,7 +85,7 @@ export async function handleSay(interaction, env, ctx) {
           method: "POST",
           body: JSON.stringify({
             content: message,
-            username: name.slice(0, 80),
+            username: displayName.slice(0, 80),
             avatar_url: alter.avatarUrl,
             allowed_mentions: { parse: [] },
           }),

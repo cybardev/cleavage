@@ -3,6 +3,7 @@ import {
   InteractionResponseType,
 } from "discord-interactions";
 import {
+  alterDisplayName,
   alterKey,
   editOriginal,
   json,
@@ -45,7 +46,11 @@ export async function handleRm(interaction, env, ctx) {
         if (alter?.r2Key) {
           await env.AVATARS.delete(alter.r2Key);
         }
-        await editOriginal(env, interaction, `Removed alter **${name}**.`);
+        await editOriginal(
+          env,
+          interaction,
+          `Removed alter **${alterDisplayName(name, alter)}**.`,
+        );
       } catch (err) {
         await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
           () => {},

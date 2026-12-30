@@ -12,6 +12,12 @@ const REGISTER_COMMAND = {
       required: true,
     },
     {
+      type: TYPES.string,
+      name: "pronouns",
+      description: "Optional pronouns shown after your alter name",
+      required: false,
+    },
+    {
       type: TYPES.attachment,
       name: "picture",
       description: "Profile picture (defaults to your Discord avatar)",

@@ -4,6 +4,7 @@ import {
 } from "discord-interactions";
 import {
   MAX_ALTERS,
+  alterDisplayName,
   alterKey,
   alterPrefix,
   avatarKey,
@@ -46,6 +47,10 @@ export async function handleRegister(request, interaction, env, ctx) {
 
         const key = alterKey(ownerId, name);
         const old = parseAlter(await env.ALTERS.get(key));
+        const pronouns =
+          opts.pronouns !== undefined
+            ? String(opts.pronouns).trim()
+            : old?.pronouns || "";
 
         // Enforce per-user quota on new alters only.
         if (!old) {
@@ -80,7 +85,7 @@ export async function handleRegister(request, interaction, env, ctx) {
         try {
           await env.ALTERS.put(
             key,
-            JSON.stringify({ ownerId, avatarUrl, r2Key }),
+            JSON.stringify({ ownerId, avatarUrl, r2Key, pronouns }),
           );
         } catch (err) {
           await env.AVATARS.delete(r2Key).catch(() => {});
@@ -92,7 +97,11 @@ export async function handleRegister(request, interaction, env, ctx) {
           await env.AVATARS.delete(old.r2Key).catch(() => {});
         }
 
-        await editOriginal(env, interaction, `Saved alter **${name}**.`);
+        await editOriginal(
+          env,
+          interaction,
+          `Saved alter **${alterDisplayName(name, { pronouns })}**.`,
+        );
       } catch (err) {
         await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
           () => {},

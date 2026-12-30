@@ -39,13 +39,19 @@ export function parseAlter(raw) {
       typeof data?.avatarUrl === "string" &&
       typeof data?.r2Key === "string"
     ) {
-      return data;
+      return {
+        ...data,
+        pronouns: typeof data.pronouns === "string" ? data.pronouns : "",
+      };
     }
   } catch {
     // Ignore malformed/legacy values.
   }
   return null;
 }
+
+export const alterDisplayName = (name, alter) =>
+  alter?.pronouns ? `${name} (${alter.pronouns})` : name;
 
 export async function withinRateLimit(env, ownerId) {
   const window = Math.floor(
