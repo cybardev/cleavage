@@ -24,9 +24,8 @@ export async function handleRegister(request, interaction, env, ctx) {
   const attachment = interaction.data.resolved?.attachments?.[opts.picture];
   const user = userOf(interaction);
   const ownerId = user?.id;
-  const pictureUrl = attachment?.url || (user && userAvatarUrl(user));
 
-  if (!name || !ownerId || !pictureUrl) {
+  if (!name || !ownerId) {
     return json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
       data: {
@@ -63,23 +62,31 @@ export async function handleRegister(request, interaction, env, ctx) {
           }
         }
 
-        // Download image and store a new versioned R2 object.
-        const picture = await fetch(pictureUrl);
-        if (!picture.ok) throw new Error("Could not download picture.");
+        let r2Key = old?.r2Key;
+        let avatarUrl = old?.avatarUrl;
+        let uploadedR2Key;
 
-        const bytes = await picture.arrayBuffer();
-        const r2Key = avatarKey(ownerId, name, crypto.randomUUID());
-        await env.AVATARS.put(r2Key, bytes, {
-          httpMetadata: {
-            contentType:
-              attachment?.content_type ||
-              picture.headers.get("content-type") ||
-              "image/png",
-          },
-        });
+        // Only upload when picture provided or registering a new alter.
+        if (attachment || !old) {
+          const pictureUrl = attachment?.url || userAvatarUrl(user);
+          const picture = await fetch(pictureUrl);
+          if (!picture.ok) throw new Error("Could not download picture.");
 
-        const origin = new URL(request.url).origin;
-        const avatarUrl = `${origin}/${r2Key}`;
+          const bytes = await picture.arrayBuffer();
+          uploadedR2Key = avatarKey(ownerId, name, crypto.randomUUID());
+          await env.AVATARS.put(uploadedR2Key, bytes, {
+            httpMetadata: {
+              contentType:
+                attachment?.content_type ||
+                picture.headers.get("content-type") ||
+                "image/png",
+            },
+          });
+
+          const origin = new URL(request.url).origin;
+          r2Key = uploadedR2Key;
+          avatarUrl = `${origin}/${r2Key}`;
+        }
 
         // Save KV pointer, cleaning up new R2 object if KV write fails.
         try {
@@ -88,12 +95,14 @@ export async function handleRegister(request, interaction, env, ctx) {
             JSON.stringify({ ownerId, avatarUrl, r2Key, pronouns }),
           );
         } catch (err) {
-          await env.AVATARS.delete(r2Key).catch(() => {});
+          if (uploadedR2Key) {
+            await env.AVATARS.delete(uploadedR2Key).catch(() => {});
+          }
           throw err;
         }
 
-        // Remove previous R2 version after successful update.
-        if (old?.r2Key && old.r2Key !== r2Key) {
+        // Remove previous R2 version after successful image update.
+        if (old?.r2Key && r2Key !== old.r2Key) {
           await env.AVATARS.delete(old.r2Key).catch(() => {});
         }
 
