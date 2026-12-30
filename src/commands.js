@@ -1,8 +1,8 @@
 import { EVERYWHERE, TYPES } from "./helpers.js";
 
 const REGISTER_COMMAND = {
-  name: "register",
-  description: "Register or update your alter.",
+  name: "add",
+  description: "Add or update your alter.",
   ...EVERYWHERE,
   options: [
     {
