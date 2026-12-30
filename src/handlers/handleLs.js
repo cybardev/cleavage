@@ -13,6 +13,10 @@ import {
 } from "../helpers.js";
 
 export async function handleLs(interaction, env, ctx) {
+  const opts = Object.fromEntries(
+    (interaction.data.options || []).map((o) => [o.name, o.value]),
+  );
+  const isPublic = opts.public === true;
   const ownerId = ownerIdOf(interaction);
   if (!ownerId) {
     return json({
@@ -72,8 +76,11 @@ export async function handleLs(interaction, env, ctx) {
     })(),
   );
 
-  return json({
+  const response = {
     type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
-    data: { flags: InteractionResponseFlags.EPHEMERAL },
-  });
+  };
+  if (!isPublic) {
+    response.data = { flags: InteractionResponseFlags.EPHEMERAL };
+  }
+  return json(response);
 }

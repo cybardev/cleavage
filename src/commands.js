@@ -84,6 +84,14 @@ const LS_COMMAND = {
   name: "ls",
   description: "List your registered alters.",
   ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.boolean,
+      name: "public",
+      description: "Show the list publicly in chat (default: only you)",
+      required: false,
+    },
+  ],
 };
 
 export const SLASH_COMMANDS = [

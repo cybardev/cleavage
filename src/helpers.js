@@ -1,5 +1,6 @@
 export const TYPES = Object.freeze({
   attachment: 11,
+  boolean: 5,
   string: 3,
 });
 
