@@ -66,6 +66,21 @@ const SAY_COMMAND = {
   ],
 };
 
+const BE_COMMAND = {
+  name: "be",
+  description: "Set your active alter.",
+  ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Alter name",
+      required: true,
+      autocomplete: true,
+    },
+  ],
+};
+
 const RM_COMMAND = {
   name: "rm",
   description: "Remove your registered alter.",
@@ -98,6 +113,7 @@ const LS_COMMAND = {
 export const SLASH_COMMANDS = [
   ADD_COMMAND,
   SAY_COMMAND,
+  BE_COMMAND,
   RM_COMMAND,
   LS_COMMAND,
 ];

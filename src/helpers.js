@@ -28,6 +28,8 @@ export const alterPrefix = (ownerId) => `${ownerId}:`;
 export const alterKey = (ownerId, name) =>
   `${alterPrefix(ownerId)}${encodeURIComponent(name)}`;
 
+export const activeKey = (ownerId) => `active:${ownerId}`;
+
 export const avatarKey = (ownerId, name, version) =>
   `avatars/${ownerId}/${encodeURIComponent(name)}/${version}`;
 
