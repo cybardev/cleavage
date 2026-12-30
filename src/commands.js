@@ -40,13 +40,6 @@ const SAY_COMMAND = {
   options: [
     {
       type: TYPES.string,
-      name: "name",
-      description: "Alter name",
-      required: true,
-      autocomplete: true,
-    },
-    {
-      type: TYPES.string,
       name: "message",
       description: "Message to send",
       required: true,
@@ -62,6 +55,13 @@ const SAY_COMMAND = {
       name: "attachment",
       description: "Optional attachment to send with the message",
       required: false,
+    },
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Optional alter name (defaults to active alter)",
+      required: false,
+      autocomplete: true,
     },
   ],
 };

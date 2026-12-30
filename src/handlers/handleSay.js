@@ -3,6 +3,7 @@ import {
   InteractionResponseType,
 } from "discord-interactions";
 import {
+  activeKey,
   alterDisplayName,
   alterKey,
   deleteOriginal,
@@ -21,11 +22,21 @@ function payloadForm(payload, file) {
   return form;
 }
 
+function ephemeralEmbed(title, description) {
+  return json({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+      embeds: [{ title, description }],
+      flags: InteractionResponseFlags.EPHEMERAL,
+    },
+  });
+}
+
 export async function handleSay(interaction, env, ctx) {
   const opts = Object.fromEntries(
     (interaction.data.options || []).map((o) => [o.name, o.value]),
   );
-  const name = String(opts.name || "").trim();
+  const requestedName = String(opts.name || "").trim();
   const message = String(opts.message || "");
   const reply = String(opts.reply || "").trim();
   const body = reply ? `> re: ${reply}\n${message}` : message;
@@ -33,14 +44,34 @@ export async function handleSay(interaction, env, ctx) {
     interaction.data.resolved?.attachments?.[opts.attachment];
   const ownerId = ownerIdOf(interaction);
 
-  if (!name || !message || !ownerId) {
+  if (!message || !ownerId) {
     return json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
       data: {
-        content: "Provide an alter name and a message.",
+        content: "Provide a message.",
         flags: InteractionResponseFlags.EPHEMERAL,
       },
     });
+  }
+
+  let targetName = requestedName;
+  if (!targetName) {
+    targetName = String((await env.ALTERS.get(activeKey(ownerId))) || "").trim();
+    if (!targetName) {
+      return ephemeralEmbed(
+        "No active alter",
+        "Use `/be name:<name>` first or provide `name:`.",
+      );
+    }
+  }
+
+  // Look up caller's own alter only.
+  const alter = parseAlter(await env.ALTERS.get(alterKey(ownerId, targetName)));
+  if (!alter || alter.ownerId !== ownerId) {
+    return ephemeralEmbed(
+      "Alter not found",
+      `No alter registered as **${targetName}**.`,
+    );
   }
 
   ctx.waitUntil(
@@ -53,18 +84,7 @@ export async function handleSay(interaction, env, ctx) {
           return;
         }
 
-        // Look up caller's own alter only.
-        const alter = parseAlter(await env.ALTERS.get(alterKey(ownerId, name)));
-        if (!alter || alter.ownerId !== ownerId) {
-          await editOriginal(
-            env,
-            interaction,
-            `No alter registered as **${name}**.`,
-          );
-          return;
-        }
-
-        const displayName = alterDisplayName(name, alter);
+        const displayName = alterDisplayName(targetName, alter);
 
         let file;
         if (attachment) {
