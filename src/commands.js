@@ -114,6 +114,14 @@ const HELP_COMMAND = {
   name: "help",
   description: "Show info about this app and commands.",
   ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.boolean,
+      name: "public",
+      description: "Show help publicly in chat (default: only you)",
+      required: false,
+    },
+  ],
 };
 
 export const SLASH_COMMANDS = [
