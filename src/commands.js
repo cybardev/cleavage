@@ -10,6 +10,7 @@ const ADD_COMMAND = {
       name: "name",
       description: "Alter name",
       required: true,
+      autocomplete: true,
     },
     {
       type: TYPES.string,
