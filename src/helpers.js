@@ -79,10 +79,12 @@ export function userAvatarUrl(user) {
 }
 
 export async function discord(env, path, init = {}) {
+  const isFormData =
+    typeof FormData !== "undefined" && init.body instanceof FormData;
   const response = await fetch(`https://discord.com/api/v10${path}`, {
     ...init,
     headers: {
-      "Content-Type": "application/json",
+      ...(isFormData ? {} : { "Content-Type": "application/json" }),
       Authorization: `Bot ${env.DISCORD_TOKEN}`,
     },
   });
@@ -101,9 +103,12 @@ const interactionWebhook = (env, interaction, suffix = "") =>
 export const editOriginal = (env, interaction, content) =>
   discord(env, interactionWebhook(env, interaction, "/messages/@original"), {
     method: "PATCH",
-    body: JSON.stringify(
-      typeof content === "string" ? { content } : content,
-    ),
+    body:
+      content instanceof FormData
+        ? content
+        : JSON.stringify(
+            typeof content === "string" ? { content } : content,
+          ),
   });
 
 export const deleteOriginal = (env, interaction) =>
