@@ -5,11 +5,12 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
 - `/add name:<name> [pronouns:<pronouns>] [description:<description>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `name` autocompletes existing alters. `pronouns` and `description` optional; omitted values keep existing values on update. `pronouns` displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
-- `/say name:<name> message:<text> [reply:<message link>] [attachment:<attachment>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). If `reply` given, prepends `> re: <link>` line. Optional `attachment` forwards any attachment.
-- `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds.
-- `/ls [public:<boolean>]` — lists your alters as `[name](avatar_url) (pronouns) — description`. Default only invoker sees it; `public:true` shows it in chat.
+- `/say message:<text> [reply:<message link>] [attachment:<attachment>] [name:<name>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). Uses active alter when `name` omitted; if none active, returns ephemeral error embed. If `reply` given, prepends `> re: <link>` line. Optional `attachment` forwards any attachment.
+- `/be name:<name>` — sets your active alter.
+- `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds; clears active alter if it was active.
+- `/ls [public:<boolean>]` — lists your alters as `- ✅/⬜ [name](avatar_url) (pronouns) — description` (✅ active, ⬜ inactive). Default only invoker sees it; `public:true` shows it in chat.
 
-Commands register for guild + user install and all contexts. `/add` and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
+Commands register for guild + user install and all contexts. `/add`, `/be`, and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
 
 > [!CAUTION]
 > The JS code in [src/](src) was generated via `~deepseek/deepseek-flash-latest` on OpenRouter. I will do a full-human Rust rewrite sometime in the future, when Rust hits stable on Cloudflare Workers ([developers.cloudflare.com/workers/languages/rust](https://developers.cloudflare.com/workers/languages/rust)).
@@ -67,6 +68,7 @@ Worker secrets are uploaded through the Wrangler action from those repository se
 Alters are scoped per user, shared across all guilds and DMs:
 
 - KV `ALTERS` key: `<user_id>:<encoded alter name>`
+- KV `ALTERS` active key: `active:<user_id>` -> active alter name
 - KV `ALTERS` value: JSON `{ ownerId, avatarUrl, r2Key, pronouns, description }`
 - R2 `AVATARS` key: `avatars/<user_id>/<encoded alter name>/<version>`
 - `GET /avatars/...` serves the image from R2.
