@@ -4,12 +4,12 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
-- `/register name:<name> [pronouns:<pronouns>] [description:<description>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `pronouns` and `description` optional; omitted values keep existing values on update. `pronouns` displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
+- `/add name:<name> [pronouns:<pronouns>] [description:<description>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `pronouns` and `description` optional; omitted values keep existing values on update. `pronouns` displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
 - `/say name:<name> message:<text> [reply:<message link>] [attachment:<attachment>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). If `reply` given, prepends `> re: <link>` line. Optional `attachment` forwards any attachment.
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds.
 - `/ls [public:<boolean>]` — lists your alters as `[name](avatar_url) (pronouns) — description`. Default only invoker sees it; `public:true` shows it in chat.
 
-Commands register for guild + user install and all contexts. `/register` and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
+Commands register for guild + user install and all contexts. `/add` and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
 
 > [!CAUTION]
 > The JS code in [src/](src) was generated via `~deepseek/deepseek-flash-latest` on OpenRouter. I will do a full-human Rust rewrite sometime in the future, when Rust hits stable on Cloudflare Workers ([developers.cloudflare.com/workers/languages/rust](https://developers.cloudflare.com/workers/languages/rust)).
