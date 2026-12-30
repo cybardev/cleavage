@@ -49,6 +49,18 @@ Commands register for guild + user install and all contexts. `/register` and `/r
    ```
    Set the Interactions Endpoint URL to the Worker URL.
 
+## GitHub Actions deployment
+
+The workflow in `.github/workflows/deploy.yml` registers slash commands and deploys the Worker on pushes to `main` (and manual dispatch). Add these repository secrets:
+
+- `CLOUDFLARE_API_TOKEN` — Cloudflare API token with Workers Scripts edit permission
+- `CLOUDFLARE_ACCOUNT_ID`
+- `DISCORD_APPLICATION_ID`
+- `DISCORD_PUBLIC_KEY`
+- `DISCORD_TOKEN`
+
+Worker secrets are uploaded through the Wrangler action from those repository secrets. Local `.env` files are only for development and are gitignored.
+
 ## Storage layout
 
 Alters are scoped per user, shared across all guilds and DMs:
