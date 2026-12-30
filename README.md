@@ -4,7 +4,7 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
-- `/register name:<name> [pronouns:<pronouns>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `pronouns` optional; displayed as `name (pronouns)`. If `picture` omitted, uses invoking user's Discord avatar.
+- `/register name:<name> [pronouns:<pronouns>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `pronouns` optional; displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
 - `/say name:<name> message:<text> [reply:<message link>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). If `reply` given, prepends `> re: <link>` line.
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds.
 
