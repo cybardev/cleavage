@@ -9,6 +9,7 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 - `/be name:<name>` — sets your active alter.
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds; clears active alter if it was active.
 - `/ls [public:<boolean>]` — lists your alters as `- ✅/⬜ [name](avatar_url) (pronouns) — description` (✅ active, ⬜ inactive). Default only invoker sees it; `public:true` shows it in chat.
+- `/help` — ephemerally shows the Discord app name, app description, and command list.
 
 Commands register for guild + user install and all contexts. `/add`, `/be`, and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
 
