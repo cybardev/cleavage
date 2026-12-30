@@ -110,10 +110,17 @@ const LS_COMMAND = {
   ],
 };
 
+const HELP_COMMAND = {
+  name: "help",
+  description: "Show info about this app and commands.",
+  ...EVERYWHERE,
+};
+
 export const SLASH_COMMANDS = [
   ADD_COMMAND,
   SAY_COMMAND,
   BE_COMMAND,
   RM_COMMAND,
   LS_COMMAND,
+  HELP_COMMAND,
 ];
