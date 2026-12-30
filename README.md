@@ -4,9 +4,10 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
-- `/register name:<name> [pronouns:<pronouns>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `pronouns` optional; displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
+- `/register name:<name> [pronouns:<pronouns>] [description:<description>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `pronouns` and `description` optional; omitted values keep existing values on update. `pronouns` displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
 - `/say name:<name> message:<text> [reply:<message link>] [attachment:<attachment>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). If `reply` given, prepends `> re: <link>` line. Optional `attachment` forwards any attachment.
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds.
+- `/ls` — ephemerally lists your alters as `name (pronouns — description)` with an avatar link.
 
 Commands register for guild + user install and all contexts. `/register` and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
 
@@ -66,7 +67,7 @@ Worker secrets are uploaded through the Wrangler action from those repository se
 Alters are scoped per user, shared across all guilds and DMs:
 
 - KV `ALTERS` key: `<user_id>:<encoded alter name>`
-- KV `ALTERS` value: JSON `{ ownerId, avatarUrl, r2Key, pronouns }`
+- KV `ALTERS` value: JSON `{ ownerId, avatarUrl, r2Key, pronouns, description }`
 - R2 `AVATARS` key: `avatars/<user_id>/<encoded alter name>/<version>`
 - `GET /avatars/...` serves the image from R2.
 - Rate-limit counters use `ratelimit:<user_id>:<window>` with short TTL.
