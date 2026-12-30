@@ -80,4 +80,15 @@ const RM_COMMAND = {
   ],
 };
 
-export const SLASH_COMMANDS = [REGISTER_COMMAND, SAY_COMMAND, RM_COMMAND];
+const LS_COMMAND = {
+  name: "ls",
+  description: "List your registered alters.",
+  ...EVERYWHERE,
+};
+
+export const SLASH_COMMANDS = [
+  REGISTER_COMMAND,
+  SAY_COMMAND,
+  RM_COMMAND,
+  LS_COMMAND,
+];

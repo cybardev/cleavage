@@ -1,0 +1,79 @@
+import {
+  InteractionResponseFlags,
+  InteractionResponseType,
+} from "discord-interactions";
+import {
+  alterPrefix,
+  alterSummary,
+  editOriginal,
+  json,
+  ownerIdOf,
+  parseAlter,
+  withinRateLimit,
+} from "../helpers.js";
+
+export async function handleLs(interaction, env, ctx) {
+  const ownerId = ownerIdOf(interaction);
+  if (!ownerId) {
+    return json({
+      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      data: {
+        content: "Unable to identify user.",
+        flags: InteractionResponseFlags.EPHEMERAL,
+      },
+    });
+  }
+
+  ctx.waitUntil(
+    (async () => {
+      try {
+        // Throttle per user.
+        if (!(await withinRateLimit(env, ownerId))) {
+          await editOriginal(env, interaction, "Rate limited. Try again soon.");
+          return;
+        }
+
+        const prefix = alterPrefix(ownerId);
+        const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
+        if (!keys.length) {
+          await editOriginal(env, interaction, "No alters registered.");
+          return;
+        }
+
+        const alters = await Promise.all(
+          keys.map(async (key) => {
+            const name = decodeURIComponent(key.name.slice(prefix.length));
+            const alter = parseAlter(await env.ALTERS.get(key.name));
+            return alter ? { name, alter } : null;
+          }),
+        );
+        const lines = alters
+          .filter(Boolean)
+          .sort((a, b) => a.name.localeCompare(b.name))
+          .map(
+            ({ name, alter }) =>
+              `- ${alterSummary(name, alter)}`,
+          );
+
+        await editOriginal(env, interaction, {
+          embeds: [
+            {
+              title: "System information",
+              description: lines.join("\n").slice(0, 4096),
+            },
+          ],
+        });
+      } catch (err) {
+        console.error(err);
+        await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
+          () => {},
+        );
+      }
+    })(),
+  );
+
+  return json({
+    type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+    data: { flags: InteractionResponseFlags.EPHEMERAL },
+  });
+}

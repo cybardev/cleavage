@@ -55,6 +55,13 @@ export function parseAlter(raw) {
 export const alterDisplayName = (name, alter) =>
   alter?.pronouns ? `${name} (${alter.pronouns})` : name;
 
+export const alterSummary = (name, alter) => {
+  const linkedName = `[${name}](${alter.avatarUrl})`;
+  const pronouns = alter?.pronouns ? ` (${alter.pronouns})` : "";
+  const description = alter?.description ? ` — ${alter.description}` : "";
+  return `${linkedName}${pronouns}${description}`;
+};
+
 export async function withinRateLimit(env, ownerId) {
   const window = Math.floor(
     Date.now() / (RATE_LIMIT_WINDOW_SECONDS * 1000),

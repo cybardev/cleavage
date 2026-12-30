@@ -6,12 +6,13 @@ import {
 import { SLASH_COMMANDS } from "./commands.js";
 import { handleAutocomplete } from "./handlers/handleAutocomplete.js";
 import { handleAvatar } from "./handlers/handleAvatar.js";
+import { handleLs } from "./handlers/handleLs.js";
 import { handleRegister } from "./handlers/handleRegister.js";
 import { handleRm } from "./handlers/handleRm.js";
 import { handleSay } from "./handlers/handleSay.js";
 import { json } from "./helpers.js";
 
-const [REGISTER_COMMAND, SAY_COMMAND, RM_COMMAND] = SLASH_COMMANDS;
+const [REGISTER_COMMAND, SAY_COMMAND, RM_COMMAND, LS_COMMAND] = SLASH_COMMANDS;
 
 async function verifyDiscordRequest(request, env) {
   const signature = request.headers.get("x-signature-ed25519");
@@ -59,6 +60,8 @@ export default {
           return handleSay(interaction, env, ctx);
         case RM_COMMAND.name:
           return handleRm(interaction, env, ctx);
+        case LS_COMMAND.name:
+          return handleLs(interaction, env, ctx);
       }
     }
 
