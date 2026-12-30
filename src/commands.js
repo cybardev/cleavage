@@ -44,6 +44,12 @@ const SAY_COMMAND = {
       description: "Message to send",
       required: true,
     },
+    {
+      type: TYPES.string,
+      name: "reply",
+      description: "Optional message link to quote above your message",
+      required: false,
+    },
   ],
 };
 

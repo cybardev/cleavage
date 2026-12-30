@@ -20,6 +20,8 @@ export async function handleSay(interaction, env, ctx) {
   );
   const name = String(opts.name || "").trim();
   const message = String(opts.message || "");
+  const reply = String(opts.reply || "").trim();
+  const body = reply ? `> re: ${reply}\n${message}` : message;
   const ownerId = ownerIdOf(interaction);
 
   if (!name || !message || !ownerId) {
@@ -64,7 +66,7 @@ export async function handleSay(interaction, env, ctx) {
                   name: displayName.slice(0, 256),
                   icon_url: alter.avatarUrl,
                 },
-                description: message.slice(0, 4096),
+                description: body.slice(0, 4096),
               },
             ],
           });
@@ -84,7 +86,7 @@ export async function handleSay(interaction, env, ctx) {
         await discord(env, `/webhooks/${webhook.id}/${webhook.token}`, {
           method: "POST",
           body: JSON.stringify({
-            content: message,
+            content: body.slice(0, 2000),
             username: displayName.slice(0, 80),
             avatar_url: alter.avatarUrl,
             allowed_mentions: { parse: [] },
