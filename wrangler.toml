@@ -1,6 +1,7 @@
 name = "cleavage"
 main = "./src/server.js"
 compatibility_date = "2025-03-24"
+send_metrics = false
 
 # Create with: wrangler kv namespace create ALTERS
 [[kv_namespaces]]
