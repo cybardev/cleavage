@@ -16,7 +16,7 @@ import {
   withinRateLimit,
 } from "../helpers.js";
 
-export async function handleRegister(request, interaction, env, ctx) {
+export async function handleAdd(request, interaction, env, ctx) {
   const opts = Object.fromEntries(
     (interaction.data.options || []).map((o) => [o.name, o.value]),
   );

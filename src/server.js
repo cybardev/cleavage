@@ -6,13 +6,13 @@ import {
 import { SLASH_COMMANDS } from "./commands.js";
 import { handleAutocomplete } from "./handlers/handleAutocomplete.js";
 import { handleAvatar } from "./handlers/handleAvatar.js";
+import { handleAdd } from "./handlers/handleAdd.js";
 import { handleLs } from "./handlers/handleLs.js";
-import { handleRegister } from "./handlers/handleRegister.js";
 import { handleRm } from "./handlers/handleRm.js";
 import { handleSay } from "./handlers/handleSay.js";
 import { json } from "./helpers.js";
 
-const [REGISTER_COMMAND, SAY_COMMAND, RM_COMMAND, LS_COMMAND] = SLASH_COMMANDS;
+const [ADD_COMMAND, SAY_COMMAND, RM_COMMAND, LS_COMMAND] = SLASH_COMMANDS;
 
 async function verifyDiscordRequest(request, env) {
   const signature = request.headers.get("x-signature-ed25519");
@@ -54,8 +54,8 @@ export default {
 
     if (interaction.type === InteractionType.APPLICATION_COMMAND) {
       switch (interaction.data.name) {
-        case REGISTER_COMMAND.name:
-          return handleRegister(request, interaction, env, ctx);
+        case ADD_COMMAND.name:
+          return handleAdd(request, interaction, env, ctx);
         case SAY_COMMAND.name:
           return handleSay(interaction, env, ctx);
         case RM_COMMAND.name:

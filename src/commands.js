@@ -1,6 +1,6 @@
 import { EVERYWHERE, TYPES } from "./helpers.js";
 
-const REGISTER_COMMAND = {
+const ADD_COMMAND = {
   name: "add",
   description: "Add or update your alter.",
   ...EVERYWHERE,
@@ -95,7 +95,7 @@ const LS_COMMAND = {
 };
 
 export const SLASH_COMMANDS = [
-  REGISTER_COMMAND,
+  ADD_COMMAND,
   SAY_COMMAND,
   RM_COMMAND,
   LS_COMMAND,
