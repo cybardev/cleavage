@@ -3,6 +3,7 @@ import {
   InteractionResponseType,
 } from "discord-interactions";
 import {
+  activeKey,
   alterPrefix,
   alterSummary,
   editOriginal,
@@ -44,6 +45,7 @@ export async function handleLs(interaction, env, ctx) {
           return;
         }
 
+        const activeName = await env.ALTERS.get(activeKey(ownerId));
         const alters = await Promise.all(
           keys.map(async (key) => {
             const name = decodeURIComponent(key.name.slice(prefix.length));
@@ -56,7 +58,7 @@ export async function handleLs(interaction, env, ctx) {
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(
             ({ name, alter }) =>
-              `- ${alterSummary(name, alter)}`,
+              `- ${name === activeName ? "✅" : "⬜"} ${alterSummary(name, alter)}`,
           );
 
         await editOriginal(env, interaction, {
