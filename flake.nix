@@ -17,12 +17,7 @@
       devShells = forEachSupportedSystem (
         { pkgs }:
         {
-          default = pkgs.mkShellNoCC {
-            packages = with pkgs; [
-              nodejs
-              wrangler
-            ];
-          };
+          default = import ./shell.nix { inherit pkgs; };
         }
       );
     };
