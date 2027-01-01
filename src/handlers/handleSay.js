@@ -28,6 +28,7 @@ function readSayInput(interaction) {
 }
 
 async function resolveSayTarget(env, ownerId, requestedName) {
+  // Rate limiting happens before deferring so the error can stay ephemeral.
   if (!(await withinRateLimit(env, ownerId))) {
     return { error: ephemeralEmbed("Rate limited", "Try again soon.") };
   }
@@ -62,6 +63,7 @@ async function resolveSayTarget(env, ownerId, requestedName) {
 
 async function loadAttachment(attachment) {
   if (!attachment) return null;
+  // Attachment URLs are temporary; fetch bytes for re-upload to Discord.
 
   const response = await fetch(attachment.url);
   if (!response.ok) throw new Error("Could not download attachment.");
@@ -130,6 +132,7 @@ const deleteWebhook = (env, webhook) =>
   });
 
 async function sendGuildSay(env, interaction, displayName, alter, body, file) {
+  // Temporary webhook gives the message the alter's name and avatar.
   const webhook = await discord(
     env,
     `/channels/${interaction.channel_id}/webhooks`,
@@ -159,6 +162,7 @@ async function sendSay(env, interaction, target, input) {
   const displayName = alterDisplayName(target.targetName, target.alter);
   const file = await loadAttachment(input.attachment);
 
+  // DMs have no webhooks, so identity goes in the embed author.
   if (!interaction.guild_id) {
     await sendDmSay(env, interaction, displayName, target.alter, input.body, file);
     return;

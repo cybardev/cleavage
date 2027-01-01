@@ -19,6 +19,7 @@ function readHelpInput(interaction) {
   };
 }
 
+// App name/description come from Discord Developer Portal settings.
 function fetchApplication(env) {
   return discord(env, "/applications/@me");
 }

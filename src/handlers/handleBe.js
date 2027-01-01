@@ -19,6 +19,7 @@ function readBeInput(interaction) {
 }
 
 async function activateAlter(env, ownerId, name) {
+  // Only point the active key at an existing owned alter.
   const alter = await getOwnedAlter(env, ownerId, name);
   if (!alter) return null;
   await env.ALTERS.put(activeKey(ownerId), name);

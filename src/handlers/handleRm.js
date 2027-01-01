@@ -20,6 +20,7 @@ function readRmInput(interaction) {
 }
 
 async function deleteAlterStorage(env, ownerId, name) {
+  // KV/R2 deletes are idempotent; fetch alter first to find its R2 key.
   const key = alterKey(ownerId, name);
   const alter = parseAlter(await env.ALTERS.get(key));
   await env.ALTERS.delete(key);
@@ -30,6 +31,7 @@ async function deleteAlterStorage(env, ownerId, name) {
 }
 
 async function clearActiveAlter(env, ownerId, name) {
+  // Clear active pointer only when removing the currently active alter.
   if ((await env.ALTERS.get(activeKey(ownerId))) === name) {
     await env.ALTERS.delete(activeKey(ownerId));
   }
