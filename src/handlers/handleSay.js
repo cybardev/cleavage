@@ -56,28 +56,36 @@ export async function handleSay(interaction, env, ctx) {
   }
 
   let targetName = requestedName;
-  if (!targetName) {
-    targetName = String((await env.ALTERS.get(activeKey(ownerId))) || "").trim();
+  let alter;
+  try {
+    // Throttle per user before deferring.
+    if (!(await withinRateLimit(env, ownerId))) {
+      return ephemeralEmbed("Rate limited", "Try again soon.");
+    }
+
     if (!targetName) {
+      targetName = String(
+        (await env.ALTERS.get(activeKey(ownerId))) || "",
+      ).trim();
+      if (!targetName) {
+        return ephemeralEmbed(
+          "No active alter",
+          "Use `/be name:<name>` first or provide `name:`.",
+        );
+      }
+    }
+
+    // Look up caller's own alter only.
+    alter = parseAlter(await env.ALTERS.get(alterKey(ownerId, targetName)));
+    if (!alter || alter.ownerId !== ownerId) {
       return ephemeralEmbed(
-        "No active alter",
-        "Use `/be name:<name>` first or provide `name:`.",
+        "Alter not found",
+        `No alter registered as **${targetName}**.`,
       );
     }
-  }
-
-  // Look up caller's own alter only.
-  const alter = parseAlter(await env.ALTERS.get(alterKey(ownerId, targetName)));
-  if (!alter || alter.ownerId !== ownerId) {
-    return ephemeralEmbed(
-      "Alter not found",
-      `No alter registered as **${targetName}**.`,
-    );
-  }
-
-  // Throttle per user before deferring.
-  if (!(await withinRateLimit(env, ownerId))) {
-    return ephemeralEmbed("Rate limited", "Try again soon.");
+  } catch (err) {
+    console.error(err);
+    return ephemeralEmbed("Failed", err.message);
   }
 
   ctx.waitUntil(
