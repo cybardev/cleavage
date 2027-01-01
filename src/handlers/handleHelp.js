@@ -19,7 +19,7 @@ function readHelpInput(interaction) {
   };
 }
 
-// App name/description come from Discord Developer Portal settings.
+// app name/description come from Discord Developer Portal settings
 function fetchApplication(env) {
   return discord(env, "/applications/@me");
 }
@@ -59,7 +59,7 @@ export async function handleHelp(interaction, env, ctx) {
   const input = readHelpInput(interaction);
   if (!input.ownerId) return ephemeralMessage("Unable to identify user.");
 
-  // Throttle per user before deferring.
+  // throttle per user before deferring
   if (!(await withinRateLimit(env, input.ownerId))) {
     return ephemeralEmbed("Rate limited", "Try again soon.");
   }

@@ -19,7 +19,7 @@ function readBeInput(interaction) {
 }
 
 async function activateAlter(env, ownerId, name) {
-  // Only point the active key at an existing owned alter.
+  // only point the active key at an existing owned alter
   const alter = await getOwnedAlter(env, ownerId, name);
   if (!alter) return null;
   await env.ALTERS.put(activeKey(ownerId), name);
@@ -36,7 +36,7 @@ export async function handleBe(interaction, env, ctx) {
   ctx.waitUntil(
     (async () => {
       try {
-        // Throttle per user.
+        // throttle per user
         if (!(await withinRateLimit(env, input.ownerId))) {
           await editOriginal(env, interaction, "Rate limited. Try again soon.");
           return;

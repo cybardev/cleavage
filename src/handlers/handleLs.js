@@ -14,7 +14,7 @@ import {
   withinRateLimit,
 } from "../helpers.js";
 
-// Returns "in", "out" (confirmed absent), or "unverified" (could not check).
+// returns "in", "out" (confirmed absent), or "unverified" (could not check)
 async function isUserInContext(interaction, env, userId) {
   const resolved = interaction.data.resolved;
 
@@ -22,7 +22,7 @@ async function isUserInContext(interaction, env, userId) {
     if (resolved?.members?.[userId]) return "in";
     if (resolved?.users?.[userId]) return "out";
 
-    // Only query guild membership when the bot is actually guild-installed.
+    // only query guild membership when the bot is actually guild-installed
     const guildInstalled = Boolean(
       interaction.authorizing_integration_owners?.["0"],
     );
@@ -101,7 +101,7 @@ async function listVisibleAlters(env, targetId, isOther) {
   if (!keys.length) return null;
 
   const activeName = await env.ALTERS.get(activeKey(targetId));
-  // Private alters are hidden only when viewing another user's list.
+  // private alters are hidden only when viewing another user's list
   const alters = (
     await Promise.all(
       keys.map(async (key) => {
@@ -165,7 +165,7 @@ export async function handleLs(interaction, env, ctx) {
   );
   if (validationError) return validationError;
 
-  // Throttle per user before deferring.
+  // throttle per user before deferring
   if (!(await withinRateLimit(env, input.ownerId))) {
     return ephemeralEmbed("Rate limited", "Try again soon.");
   }

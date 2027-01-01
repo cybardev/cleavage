@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import process from "node:process";
 import { SLASH_COMMANDS } from "./commands.js";
 
-// Load .env without extra dependency (supports KEY=value and KEY: value).
+// load .env without extra dependency (supports KEY=value and KEY: value)
 try {
   for (const line of readFileSync(".env", "utf8").split(/\r?\n/)) {
     const match = line.match(/^\s*([A-Za-z_][A-Za-z0-9_]*)\s*[:=]\s*(.*?)\s*$/);
@@ -17,7 +17,7 @@ try {
     if (!(match[1] in process.env)) process.env[match[1]] = value;
   }
 } catch {
-  // .env is optional if env vars are set another way (e.g. CI secrets).
+  // env file is optional if env vars are set another way (e.g. CI secrets)
 }
 
 const token = process.env.DISCORD_TOKEN;

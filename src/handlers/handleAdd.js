@@ -23,7 +23,7 @@ function readAddInput(interaction) {
 }
 
 function resolveAlterFields(opts, old) {
-  // Omitted optional fields preserve existing alter values on update.
+  // omitted optional fields preserve existing alter values on update
   return {
     pronouns:
       opts.pronouns !== undefined
@@ -58,7 +58,7 @@ async function storeAlterAvatar(
   attachment,
   user,
 ) {
-  // New alters without a picture default to the invoker's Discord avatar.
+  // new alters without a picture default to the invoker's Discord avatar
   const pictureUrl = attachment?.url || userAvatarUrl(user);
   const picture = await fetch(pictureUrl);
   if (!picture.ok) throw new Error("Could not download picture.");
@@ -83,7 +83,7 @@ async function storeAlterAvatar(
 }
 
 async function saveAlterRecord(env, key, record, uploadedR2Key) {
-  // Clean up the new R2 object if the KV pointer write fails.
+  // clean up the new R2 object if the KV pointer write fails
   try {
     await env.ALTERS.put(key, JSON.stringify(record));
   } catch (err) {
@@ -112,7 +112,7 @@ async function performAdd(request, env, input) {
   let avatarUrl = old?.avatarUrl;
   let uploadedR2Key;
 
-  // Metadata-only updates keep the existing R2 image.
+  // metadata-only updates keep the existing R2 image
   if (attachment || !old) {
     const stored = await storeAlterAvatar(
       request,
@@ -148,7 +148,7 @@ export async function handleAdd(request, interaction, env, ctx) {
   ctx.waitUntil(
     (async () => {
       try {
-        // Throttle per user.
+        // throttle per user
         if (!(await withinRateLimit(env, input.ownerId))) {
           await editOriginal(env, interaction, "Rate limited. Try again soon.");
           return;

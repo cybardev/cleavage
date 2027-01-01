@@ -3,7 +3,7 @@ import {
   InteractionResponseType,
 } from "discord-interactions";
 
-// Discord application command option type IDs.
+// discord application command option type IDs
 export const TYPES = Object.freeze({
   attachment: 11,
   boolean: 5,
@@ -11,7 +11,7 @@ export const TYPES = Object.freeze({
   user: 6,
 });
 
-// Installable to guilds and users; usable in guilds, bot DMs, and private channels.
+// installable to guilds and users; usable in guilds, bot DMs, and private channels
 export const EVERYWHERE = {
   integration_types: [0, 1],
   contexts: [0, 1, 2],
@@ -96,7 +96,7 @@ export function parseAlter(raw) {
       };
     }
   } catch {
-    // Ignore malformed/legacy values.
+    // ignore malformed/legacy values
   }
   return null;
 }
@@ -112,7 +112,7 @@ export const alterSummary = (name, alter) => {
 };
 
 export async function withinRateLimit(env, ownerId) {
-  // Best-effort fixed-window counter; KV writes are not atomic.
+  // best-effort fixed-window counter; KV writes are not atomic
   const window = Math.floor(Date.now() / (RATE_LIMIT_WINDOW_SECONDS * 1000));
   const key = `ratelimit:${ownerId}:${window}`;
   const count = Number(await env.ALTERS.get(key)) || 0;
@@ -136,7 +136,7 @@ export function userAvatarUrl(user) {
 }
 
 export async function discord(env, path, init = {}) {
-  // Let fetch set the multipart boundary when sending FormData.
+  // let fetch set the multipart boundary when sending FormData
   const isFormData =
     typeof FormData !== "undefined" && init.body instanceof FormData;
   const response = await fetch(`https://discord.com/api/v10${path}`, {
@@ -172,7 +172,7 @@ export const deleteOriginal = (env, interaction) =>
     method: "DELETE",
   });
 
-// After a public defer, edit-original would stay public; send an ephemeral followup instead.
+// after a public defer, edit-original would stay public; send an ephemeral followup instead
 export async function sendEphemeralError(env, interaction, title, description) {
   try {
     await discord(env, interactionWebhook(env, interaction), {

@@ -10,7 +10,7 @@ function readAutocompleteInput(interaction) {
 }
 
 function alterNamesFromKeys(keys, prefix) {
-  // Skip malformed encoded keys from KV.
+  // skip malformed encoded keys from KV
   return keys
     .map((key) => {
       try {
