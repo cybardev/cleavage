@@ -39,6 +39,70 @@ const ADD_COMMAND = {
   ],
 };
 
+const BE_COMMAND = {
+  name: "be",
+  description: "Set your active alter",
+  ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Alter name",
+      required: true,
+      autocomplete: true,
+    },
+  ],
+};
+
+const HELP_COMMAND = {
+  name: "help",
+  description: "Show app info and commands",
+  ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.boolean,
+      name: "public",
+      description: "Show help publicly in chat (default: only you)",
+      required: false,
+    },
+  ],
+};
+
+const LS_COMMAND = {
+  name: "ls",
+  description: "List alters",
+  ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.user,
+      name: "user",
+      description: "Optional user in this guild/group/DM to list",
+      required: false,
+    },
+    {
+      type: TYPES.boolean,
+      name: "public",
+      description: "Show the list publicly in chat (default: only you)",
+      required: false,
+    },
+  ],
+};
+
+const RM_COMMAND = {
+  name: "rm",
+  description: "Remove an alter",
+  ...EVERYWHERE,
+  options: [
+    {
+      type: TYPES.string,
+      name: "name",
+      description: "Alter name",
+      required: true,
+      autocomplete: true,
+    },
+  ],
+};
+
 const SAY_COMMAND = {
   name: "say",
   description: "Send a message as your alter",
@@ -72,75 +136,11 @@ const SAY_COMMAND = {
   ],
 };
 
-const BE_COMMAND = {
-  name: "be",
-  description: "Set your active alter",
-  ...EVERYWHERE,
-  options: [
-    {
-      type: TYPES.string,
-      name: "name",
-      description: "Alter name",
-      required: true,
-      autocomplete: true,
-    },
-  ],
+export const SLASH_COMMANDS = {
+  add: ADD_COMMAND,
+  be: BE_COMMAND,
+  help: HELP_COMMAND,
+  ls: LS_COMMAND,
+  rm: RM_COMMAND,
+  say: SAY_COMMAND,
 };
-
-const RM_COMMAND = {
-  name: "rm",
-  description: "Remove an alter",
-  ...EVERYWHERE,
-  options: [
-    {
-      type: TYPES.string,
-      name: "name",
-      description: "Alter name",
-      required: true,
-      autocomplete: true,
-    },
-  ],
-};
-
-const LS_COMMAND = {
-  name: "ls",
-  description: "List alters",
-  ...EVERYWHERE,
-  options: [
-    {
-      type: TYPES.user,
-      name: "user",
-      description: "Optional user in this guild/group/DM to list",
-      required: false,
-    },
-    {
-      type: TYPES.boolean,
-      name: "public",
-      description: "Show the list publicly in chat (default: only you)",
-      required: false,
-    },
-  ],
-};
-
-const HELP_COMMAND = {
-  name: "help",
-  description: "Show app info and commands",
-  ...EVERYWHERE,
-  options: [
-    {
-      type: TYPES.boolean,
-      name: "public",
-      description: "Show help publicly in chat (default: only you)",
-      required: false,
-    },
-  ],
-};
-
-export const SLASH_COMMANDS = [
-  ADD_COMMAND,
-  SAY_COMMAND,
-  BE_COMMAND,
-  RM_COMMAND,
-  LS_COMMAND,
-  HELP_COMMAND,
-];

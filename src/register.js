@@ -34,7 +34,7 @@ const response = await fetch(
       "Content-Type": "application/json",
       Authorization: `Bot ${token}`,
     },
-    body: JSON.stringify(SLASH_COMMANDS),
+    body: JSON.stringify(Object.values(SLASH_COMMANDS)),
   },
 );
 

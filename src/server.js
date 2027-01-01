@@ -14,15 +14,6 @@ import { handleRm } from "./handlers/handleRm.js";
 import { handleSay } from "./handlers/handleSay.js";
 import { json } from "./helpers.js";
 
-const [
-  ADD_COMMAND,
-  SAY_COMMAND,
-  BE_COMMAND,
-  RM_COMMAND,
-  LS_COMMAND,
-  HELP_COMMAND,
-] = SLASH_COMMANDS;
-
 async function verifyDiscordRequest(request, env) {
   const signature = request.headers.get("x-signature-ed25519");
   const timestamp = request.headers.get("x-signature-timestamp");
@@ -63,18 +54,18 @@ export default {
 
     if (interaction.type === InteractionType.APPLICATION_COMMAND) {
       switch (interaction.data.name) {
-        case ADD_COMMAND.name:
+        case SLASH_COMMANDS.add.name:
           return handleAdd(request, interaction, env, ctx);
-        case SAY_COMMAND.name:
-          return handleSay(interaction, env, ctx);
-        case BE_COMMAND.name:
+        case SLASH_COMMANDS.be.name:
           return handleBe(interaction, env, ctx);
-        case RM_COMMAND.name:
-          return handleRm(interaction, env, ctx);
-        case LS_COMMAND.name:
-          return handleLs(interaction, env, ctx);
-        case HELP_COMMAND.name:
+        case SLASH_COMMANDS.help.name:
           return handleHelp(interaction, env, ctx);
+        case SLASH_COMMANDS.ls.name:
+          return handleLs(interaction, env, ctx);
+        case SLASH_COMMANDS.rm.name:
+          return handleRm(interaction, env, ctx);
+        case SLASH_COMMANDS.say.name:
+          return handleSay(interaction, env, ctx);
       }
     }
 
