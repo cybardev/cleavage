@@ -108,15 +108,15 @@ const LS_COMMAND = {
   ...EVERYWHERE,
   options: [
     {
-      type: TYPES.boolean,
-      name: "public",
-      description: "Show the list publicly in chat (default: only you)",
-      required: false,
-    },
-    {
       type: TYPES.user,
       name: "user",
       description: "Optional user in this guild/group/DM to list",
+      required: false,
+    },
+    {
+      type: TYPES.boolean,
+      name: "public",
+      description: "Show the list publicly in chat (default: only you)",
       required: false,
     },
   ],
