@@ -4,11 +4,11 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 
 [![Deploy to Cloudflare](https://deploy.workers.cloudflare.com/button)](https://deploy.workers.cloudflare.com/?url=https://github.com/cybardev/cleavage)
 
-- `/add name:<name> [pronouns:<pronouns>] [description:<description>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `name` autocompletes existing alters. `pronouns` and `description` optional; omitted values keep existing values on update. `pronouns` displayed as `name (pronouns)`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
+- `/add name:<name> [pronouns:<pronouns>] [description:<description>] [private:<boolean>] [picture:<image>]` — registers/updates an alter owned by you, usable anywhere the bot is installed. `name` autocompletes existing alters. `pronouns`, `description`, and `private` optional; omitted values keep existing values on update. `pronouns` displayed as `name (pronouns)`. `private:true` hides the alter from other users' `/ls`. If `picture` omitted, new alters use invoking user's Discord avatar; updating an existing alter keeps its current picture.
 - `/say message:<text> [reply:<message link>] [attachment:<attachment>] [name:<name>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). Uses active alter when `name` omitted; if none active, returns ephemeral error embed. If `reply` given, prepends `> re: <link>` line. Optional `attachment` forwards any attachment.
 - `/be name:<name>` — sets your active alter.
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds; clears active alter if it was active.
-- `/ls [public:<boolean>] [user:<username>]` — lists alters as `- ✅/⬜ [name](avatar_url) (pronouns) — description` (✅ active, ⬜ inactive). Default lists yours and only invoker sees it; `public:true` shows it in chat. `user` lists another user's alters ephemerally only (`public:true` rejected).
+- `/ls [public:<boolean>] [user:<username>]` — lists alters as `- ✅/⬜ [name](avatar_url) (pronouns) — description` (✅ active, ⬜ inactive). Default lists yours and only invoker sees it; `public:true` shows it in chat. `user` lists another user's non-private alters ephemerally only (`public:true` rejected).
 - `/help [public:<boolean>]` — shows the Discord app name, app description, and command list. Default only invoker sees it; `public:true` shows it in chat.
 
 Commands register for guild + user install and all contexts. `/add`, `/be`, and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
@@ -70,7 +70,7 @@ Alters are scoped per user, shared across all guilds and DMs:
 
 - KV `ALTERS` key: `<user_id>:<encoded alter name>`
 - KV `ALTERS` active key: `active:<user_id>` -> active alter name
-- KV `ALTERS` value: JSON `{ ownerId, avatarUrl, r2Key, pronouns, description }`
+- KV `ALTERS` value: JSON `{ ownerId, avatarUrl, r2Key, pronouns, description, private }`
 - R2 `AVATARS` key: `avatars/<user_id>/<encoded alter name>/<version>`
 - `GET /avatars/...` serves the image from R2.
 - Rate-limit counters use `ratelimit:<user_id>:<window>` with short TTL.
