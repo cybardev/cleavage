@@ -25,6 +25,12 @@ const ADD_COMMAND = {
       required: false,
     },
     {
+      type: TYPES.boolean,
+      name: "private",
+      description: "Hide this alter from other users' /ls",
+      required: false,
+    },
+    {
       type: TYPES.attachment,
       name: "picture",
       description: "Profile picture (defaults to your Discord avatar)",

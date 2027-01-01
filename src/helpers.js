@@ -48,6 +48,7 @@ export function parseAlter(raw) {
         pronouns: typeof data.pronouns === "string" ? data.pronouns : "",
         description:
           typeof data.description === "string" ? data.description : "",
+        private: data.private === true,
       };
     }
   } catch {

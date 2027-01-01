@@ -54,6 +54,10 @@ export async function handleAdd(request, interaction, env, ctx) {
           opts.description !== undefined
             ? String(opts.description).trim()
             : old?.description || "";
+        const isPrivate =
+          opts.private !== undefined
+            ? opts.private === true
+            : old?.private === true;
 
         // Enforce per-user quota on new alters only.
         if (!old) {
@@ -102,6 +106,7 @@ export async function handleAdd(request, interaction, env, ctx) {
               r2Key,
               pronouns,
               description,
+              private: isPrivate,
             }),
           );
         } catch (err) {

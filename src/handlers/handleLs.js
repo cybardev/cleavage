@@ -30,7 +30,8 @@ export async function handleLs(interaction, env, ctx) {
   }
 
   const targetId = String(opts.user || ownerId);
-  if (targetId !== ownerId && isPublic) {
+  const isOther = targetId !== ownerId;
+  if (isOther && isPublic) {
     return json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
       data: {
@@ -63,15 +64,20 @@ export async function handleLs(interaction, env, ctx) {
         }
 
         const activeName = await env.ALTERS.get(activeKey(targetId));
-        const alters = await Promise.all(
-          keys.map(async (key) => {
-            const name = decodeURIComponent(key.name.slice(prefix.length));
-            const alter = parseAlter(await env.ALTERS.get(key.name));
-            return alter ? { name, alter } : null;
-          }),
-        );
+        const alters = (
+          await Promise.all(
+            keys.map(async (key) => {
+              const name = decodeURIComponent(key.name.slice(prefix.length));
+              const alter = parseAlter(await env.ALTERS.get(key.name));
+              return alter ? { name, alter } : null;
+            }),
+          )
+        ).filter((entry) => entry && (!isOther || !entry.alter.private));
+        if (!alters.length) {
+          await editOriginal(env, interaction, "No alters registered.");
+          return;
+        }
         const lines = alters
-          .filter(Boolean)
           .sort((a, b) => a.name.localeCompare(b.name))
           .map(
             ({ name, alter }) =>
