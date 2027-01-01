@@ -16,8 +16,14 @@ export async function handleAutocomplete(interaction, env) {
   const prefix = alterPrefix(ownerId);
   const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
   const choices = keys
-    .map((k) => decodeURIComponent(k.name.slice(prefix.length)))
-    .filter((name) => name.toLowerCase().startsWith(query))
+    .map((k) => {
+      try {
+        return decodeURIComponent(k.name.slice(prefix.length));
+      } catch {
+        return null;
+      }
+    })
+    .filter((name) => name && name.toLowerCase().startsWith(query))
     .slice(0, 25)
     .map((name) => ({ name, value: name }));
 
