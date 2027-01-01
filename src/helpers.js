@@ -1,4 +1,7 @@
-import { InteractionResponseFlags } from "discord-interactions";
+import {
+  InteractionResponseFlags,
+  InteractionResponseType,
+} from "discord-interactions";
 
 export const TYPES = Object.freeze({
   attachment: 11,
@@ -27,6 +30,39 @@ export const userOf = (interaction) =>
   interaction.member?.user || interaction.user;
 export const ownerIdOf = (interaction) => userOf(interaction)?.id;
 
+export const parseOptions = (interaction) =>
+  Object.fromEntries(
+    (interaction.data.options || []).map((o) => [o.name, o.value]),
+  );
+
+export const ephemeralMessage = (content) =>
+  json({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+      content,
+      flags: InteractionResponseFlags.EPHEMERAL,
+    },
+  });
+
+export const ephemeralEmbed = (title, description) =>
+  json({
+    type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+    data: {
+      embeds: [{ title, description }],
+      flags: InteractionResponseFlags.EPHEMERAL,
+    },
+  });
+
+export const deferResponse = (isPublic = false) => {
+  const response = {
+    type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
+  };
+  if (!isPublic) {
+    response.data = { flags: InteractionResponseFlags.EPHEMERAL };
+  }
+  return json(response);
+};
+
 export const alterPrefix = (ownerId) => `${ownerId}:`;
 export const alterKey = (ownerId, name) =>
   `${alterPrefix(ownerId)}${encodeURIComponent(name)}`;
@@ -35,6 +71,11 @@ export const activeKey = (ownerId) => `active:${ownerId}`;
 
 export const avatarKey = (ownerId, name, version) =>
   `avatars/${ownerId}/${encodeURIComponent(name)}/${version}`;
+
+export async function getOwnedAlter(env, ownerId, name) {
+  const alter = parseAlter(await env.ALTERS.get(alterKey(ownerId, name)));
+  return alter && alter.ownerId === ownerId ? alter : null;
+}
 
 export function parseAlter(raw) {
   if (!raw) return null;

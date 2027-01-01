@@ -1,59 +1,60 @@
 import {
-  InteractionResponseFlags,
-  InteractionResponseType,
-} from "discord-interactions";
-import {
   activeKey,
   alterDisplayName,
-  alterKey,
+  deferResponse,
   editOriginal,
-  json,
+  ephemeralMessage,
+  getOwnedAlter,
   ownerIdOf,
-  parseAlter,
+  parseOptions,
   withinRateLimit,
 } from "../helpers.js";
 
-export async function handleBe(interaction, env, ctx) {
-  const opts = Object.fromEntries(
-    (interaction.data.options || []).map((o) => [o.name, o.value]),
-  );
-  const name = String(opts.name || "").trim();
-  const ownerId = ownerIdOf(interaction);
+function readBeInput(interaction) {
+  const opts = parseOptions(interaction);
+  return {
+    name: String(opts.name || "").trim(),
+    ownerId: ownerIdOf(interaction),
+  };
+}
 
-  if (!name || !ownerId) {
-    return json({
-      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: {
-        content: "Provide an alter name.",
-        flags: InteractionResponseFlags.EPHEMERAL,
-      },
-    });
+async function activateAlter(env, ownerId, name) {
+  const alter = await getOwnedAlter(env, ownerId, name);
+  if (!alter) return null;
+  await env.ALTERS.put(activeKey(ownerId), name);
+  return alter;
+}
+
+export async function handleBe(interaction, env, ctx) {
+  const input = readBeInput(interaction);
+
+  if (!input.name || !input.ownerId) {
+    return ephemeralMessage("Provide an alter name.");
   }
 
   ctx.waitUntil(
     (async () => {
       try {
         // Throttle per user.
-        if (!(await withinRateLimit(env, ownerId))) {
+        if (!(await withinRateLimit(env, input.ownerId))) {
           await editOriginal(env, interaction, "Rate limited. Try again soon.");
           return;
         }
 
-        const alter = parseAlter(await env.ALTERS.get(alterKey(ownerId, name)));
-        if (!alter || alter.ownerId !== ownerId) {
+        const alter = await activateAlter(env, input.ownerId, input.name);
+        if (!alter) {
           await editOriginal(
             env,
             interaction,
-            `No alter registered as **${name}**.`,
+            `No alter registered as **${input.name}**.`,
           );
           return;
         }
 
-        await env.ALTERS.put(activeKey(ownerId), name);
         await editOriginal(
           env,
           interaction,
-          `Active alter set to **${alterDisplayName(name, alter)}**.`,
+          `Active alter set to **${alterDisplayName(input.name, alter)}**.`,
         );
       } catch (err) {
         await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
@@ -63,8 +64,5 @@ export async function handleBe(interaction, env, ctx) {
     })(),
   );
 
-  return json({
-    type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
-    data: { flags: InteractionResponseFlags.EPHEMERAL },
-  });
+  return deferResponse();
 }

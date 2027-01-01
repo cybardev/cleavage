@@ -1,16 +1,15 @@
 import {
-  InteractionResponseFlags,
-  InteractionResponseType,
-} from "discord-interactions";
-import {
   activeKey,
   alterPrefix,
   alterSummary,
+  deferResponse,
   discord,
   editOriginal,
-  json,
+  ephemeralEmbed,
+  ephemeralMessage,
   ownerIdOf,
   parseAlter,
+  parseOptions,
   sendEphemeralError,
   withinRateLimit,
 } from "../helpers.js";
@@ -48,135 +47,149 @@ async function isUserInContext(interaction, env, userId) {
   }
 }
 
-export async function handleLs(interaction, env, ctx) {
-  const opts = Object.fromEntries(
-    (interaction.data.options || []).map((o) => [o.name, o.value]),
-  );
-  const isPublic = opts.public === true;
+function readLsInput(interaction) {
+  const opts = parseOptions(interaction);
   const ownerId = ownerIdOf(interaction);
-  if (!ownerId) {
-    return json({
-      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: {
-        content: "Unable to identify user.",
-        flags: InteractionResponseFlags.EPHEMERAL,
-      },
-    });
-  }
-
   const targetId = String(opts.user || ownerId);
-  const isOther = targetId !== ownerId;
+  return {
+    isPublic: opts.public === true,
+    ownerId,
+    targetId,
+    isOther: targetId !== ownerId,
+  };
+}
+
+async function validateLsTarget(
+  interaction,
+  env,
+  ownerId,
+  targetId,
+  isOther,
+  isPublic,
+) {
   if (isOther) {
     const contextResult = await isUserInContext(interaction, env, targetId);
     if (contextResult !== "in") {
-      const errorEmbed =
-        contextResult === "out"
-          ? {
-              title: "User not available",
-              description: "User must be in this guild/group/DM.",
-            }
-          : {
-              title: "Could not verify user",
-              description:
-                "Unable to check whether user is in this guild/group/DM.",
-            };
-      return json({
-        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-        data: {
-          embeds: [errorEmbed],
-          flags: InteractionResponseFlags.EPHEMERAL,
-        },
-      });
+      if (contextResult === "out") {
+        return ephemeralEmbed(
+          "User not available",
+          "User must be in this guild/group/DM.",
+        );
+      }
+      return ephemeralEmbed(
+        "Could not verify user",
+        "Unable to check whether user is in this guild/group/DM.",
+      );
     }
   }
+
   if (isOther && isPublic) {
-    return json({
-      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: {
-        embeds: [
-          {
-            title: "Cannot list publicly",
-            description: "Other users' alters can only be listed ephemerally.",
-          },
-        ],
-        flags: InteractionResponseFlags.EPHEMERAL,
-      },
-    });
+    return ephemeralEmbed(
+      "Cannot list publicly",
+      "Other users' alters can only be listed ephemerally.",
+    );
   }
 
-  // Throttle per user before deferring.
-  if (!(await withinRateLimit(env, ownerId))) {
-    return json({
-      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: {
-        embeds: [{ title: "Rate limited", description: "Try again soon." }],
-        flags: InteractionResponseFlags.EPHEMERAL,
+  return null;
+}
+
+async function listVisibleAlters(env, targetId, isOther) {
+  const prefix = alterPrefix(targetId);
+  const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
+  if (!keys.length) return null;
+
+  const activeName = await env.ALTERS.get(activeKey(targetId));
+  const alters = (
+    await Promise.all(
+      keys.map(async (key) => {
+        const name = decodeURIComponent(key.name.slice(prefix.length));
+        const alter = parseAlter(await env.ALTERS.get(key.name));
+        return alter ? { name, alter } : null;
+      }),
+    )
+  ).filter((entry) => entry && (!isOther || !entry.alter.private));
+
+  if (!alters.length) return null;
+  return { activeName, alters };
+}
+
+function formatAlterList(alters, activeName) {
+  return alters
+    .sort((a, b) => a.name.localeCompare(b.name))
+    .map(
+      ({ name, alter }) =>
+        `- ${name === activeName ? "✅" : "⬜"} ${alterSummary(name, alter)}`,
+    )
+    .join("\n")
+    .slice(0, 4096);
+}
+
+async function sendAlterList(env, interaction, activeName, alters) {
+  await editOriginal(env, interaction, {
+    embeds: [
+      {
+        title: "System information",
+        description: formatAlterList(alters, activeName),
       },
-    });
+    ],
+  });
+}
+
+async function reportLsError(env, interaction, isPublic, err) {
+  console.error(err);
+  if (isPublic) {
+    await sendEphemeralError(env, interaction, "Failed", err.message).catch(
+      () => {},
+    );
+  } else {
+    await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
+      () => {},
+    );
+  }
+}
+
+export async function handleLs(interaction, env, ctx) {
+  const input = readLsInput(interaction);
+  if (!input.ownerId) return ephemeralMessage("Unable to identify user.");
+
+  const validationError = await validateLsTarget(
+    interaction,
+    env,
+    input.ownerId,
+    input.targetId,
+    input.isOther,
+    input.isPublic,
+  );
+  if (validationError) return validationError;
+
+  // Throttle per user before deferring.
+  if (!(await withinRateLimit(env, input.ownerId))) {
+    return ephemeralEmbed("Rate limited", "Try again soon.");
   }
 
   ctx.waitUntil(
     (async () => {
       try {
-        const prefix = alterPrefix(targetId);
-        const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
-        if (!keys.length) {
+        const result = await listVisibleAlters(
+          env,
+          input.targetId,
+          input.isOther,
+        );
+        if (!result) {
           await editOriginal(env, interaction, "No alters to show.");
           return;
         }
-
-        const activeName = await env.ALTERS.get(activeKey(targetId));
-        const alters = (
-          await Promise.all(
-            keys.map(async (key) => {
-              const name = decodeURIComponent(key.name.slice(prefix.length));
-              const alter = parseAlter(await env.ALTERS.get(key.name));
-              return alter ? { name, alter } : null;
-            }),
-          )
-        ).filter((entry) => entry && (!isOther || !entry.alter.private));
-        if (!alters.length) {
-          await editOriginal(env, interaction, "No alters to show.");
-          return;
-        }
-        const lines = alters
-          .sort((a, b) => a.name.localeCompare(b.name))
-          .map(
-            ({ name, alter }) =>
-              `- ${name === activeName ? "✅" : "⬜"} ${alterSummary(name, alter)}`,
-          );
-
-        await editOriginal(env, interaction, {
-          embeds: [
-            {
-              title: "System information",
-              description: lines.join("\n").slice(0, 4096),
-            },
-          ],
-        });
+        await sendAlterList(
+          env,
+          interaction,
+          result.activeName,
+          result.alters,
+        );
       } catch (err) {
-        console.error(err);
-        if (isPublic) {
-          await sendEphemeralError(
-            env,
-            interaction,
-            "Failed",
-            err.message,
-          ).catch(() => {});
-        } else {
-          await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
-            () => {},
-          );
-        }
+        await reportLsError(env, interaction, input.isPublic, err);
       }
     })(),
   );
 
-  const response = {
-    type: InteractionResponseType.DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE,
-  };
-  if (!isPublic) {
-    response.data = { flags: InteractionResponseFlags.EPHEMERAL };
-  }
-  return json(response);
+  return deferResponse(input.isPublic);
 }
