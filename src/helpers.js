@@ -1,3 +1,5 @@
+import { InteractionResponseFlags } from "discord-interactions";
+
 export const TYPES = Object.freeze({
   attachment: 11,
   boolean: 5,
@@ -129,3 +131,22 @@ export const deleteOriginal = (env, interaction) =>
   discord(env, interactionWebhook(env, interaction, "/messages/@original"), {
     method: "DELETE",
   });
+
+export async function sendEphemeralError(
+  env,
+  interaction,
+  title,
+  description,
+) {
+  try {
+    await discord(env, interactionWebhook(env, interaction), {
+      method: "POST",
+      body: JSON.stringify({
+        embeds: [{ title, description }],
+        flags: InteractionResponseFlags.EPHEMERAL,
+      }),
+    });
+  } finally {
+    await deleteOriginal(env, interaction).catch(() => {});
+  }
+}
