@@ -16,28 +16,38 @@ import {
 } from "../helpers.js";
 
 async function isUserInContext(interaction, env, userId) {
+  const resolved = interaction.data.resolved;
+
   if (interaction.guild_id) {
-    if (interaction.data.resolved?.members?.[userId]) return true;
+    if (resolved?.members?.[userId]) return "in";
+    if (resolved?.users?.[userId]) return "out";
+
+    const guildInstalled = Boolean(
+      interaction.authorizing_integration_owners?.["0"],
+    );
+    if (!guildInstalled) return "unverified";
     try {
       await discord(
         env,
         `/guilds/${interaction.guild_id}/members/${userId}`,
       );
-      return true;
-    } catch {
-      return false;
+      return "in";
+    } catch (err) {
+      return /:\s*404\b/.test(err.message) ? "out" : "unverified";
     }
   }
 
-  if (interaction.channel?.recipients?.some((u) => u.id === userId)) {
-    return true;
+  const recipients = interaction.channel?.recipients;
+  if (Array.isArray(recipients)) {
+    return recipients.some((u) => u.id === userId) ? "in" : "out";
   }
-  if (!interaction.channel_id) return false;
+  if (!interaction.channel_id) return "unverified";
   try {
     const channel = await discord(env, `/channels/${interaction.channel_id}`);
-    return Boolean(channel?.recipients?.some((u) => u.id === userId));
-  } catch {
-    return false;
+    if (!Array.isArray(channel?.recipients)) return "unverified";
+    return channel.recipients.some((u) => u.id === userId) ? "in" : "out";
+  } catch (err) {
+    return /:\s*404\b/.test(err.message) ? "out" : "unverified";
   }
 }
 
@@ -59,19 +69,28 @@ export async function handleLs(interaction, env, ctx) {
 
   const targetId = String(opts.user || ownerId);
   const isOther = targetId !== ownerId;
-  if (isOther && !(await isUserInContext(interaction, env, targetId))) {
-    return json({
-      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
-      data: {
-        embeds: [
-          {
-            title: "User not available",
-            description: "User must be in this guild/group/DM.",
-          },
-        ],
-        flags: InteractionResponseFlags.EPHEMERAL,
-      },
-    });
+  if (isOther) {
+    const contextResult = await isUserInContext(interaction, env, targetId);
+    if (contextResult !== "in") {
+      const errorEmbed =
+        contextResult === "out"
+          ? {
+              title: "User not available",
+              description: "User must be in this guild/group/DM.",
+            }
+          : {
+              title: "Could not verify user",
+              description:
+                "Unable to check whether user is in this guild/group/DM.",
+            };
+      return json({
+        type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+        data: {
+          embeds: [errorEmbed],
+          flags: InteractionResponseFlags.EPHEMERAL,
+        },
+      });
+    }
   }
   if (isOther && isPublic) {
     return json({
