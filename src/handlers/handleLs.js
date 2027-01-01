@@ -11,6 +11,7 @@ import {
   json,
   ownerIdOf,
   parseAlter,
+  sendEphemeralError,
   withinRateLimit,
 } from "../helpers.js";
 
@@ -88,15 +89,20 @@ export async function handleLs(interaction, env, ctx) {
     });
   }
 
+  // Throttle per user before deferring.
+  if (!(await withinRateLimit(env, ownerId))) {
+    return json({
+      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      data: {
+        embeds: [{ title: "Rate limited", description: "Try again soon." }],
+        flags: InteractionResponseFlags.EPHEMERAL,
+      },
+    });
+  }
+
   ctx.waitUntil(
     (async () => {
       try {
-        // Throttle per user.
-        if (!(await withinRateLimit(env, ownerId))) {
-          await editOriginal(env, interaction, "Rate limited. Try again soon.");
-          return;
-        }
-
         const prefix = alterPrefix(targetId);
         const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
         if (!keys.length) {
@@ -135,9 +141,18 @@ export async function handleLs(interaction, env, ctx) {
         });
       } catch (err) {
         console.error(err);
-        await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
-          () => {},
-        );
+        if (isPublic) {
+          await sendEphemeralError(
+            env,
+            interaction,
+            "Failed",
+            err.message,
+          ).catch(() => {});
+        } else {
+          await editOriginal(env, interaction, `Failed: ${err.message}`).catch(
+            () => {},
+          );
+        }
       }
     })(),
   );
