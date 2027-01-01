@@ -116,7 +116,7 @@ const LS_COMMAND = {
     {
       type: TYPES.user,
       name: "user",
-      description: "Optional user whose alters to list (defaults to you)",
+      description: "Optional user in this guild/group/DM to list",
       required: false,
     },
   ],

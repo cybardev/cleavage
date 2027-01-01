@@ -6,12 +6,39 @@ import {
   activeKey,
   alterPrefix,
   alterSummary,
+  discord,
   editOriginal,
   json,
   ownerIdOf,
   parseAlter,
   withinRateLimit,
 } from "../helpers.js";
+
+async function isUserInContext(interaction, env, userId) {
+  if (interaction.guild_id) {
+    if (interaction.data.resolved?.members?.[userId]) return true;
+    try {
+      await discord(
+        env,
+        `/guilds/${interaction.guild_id}/members/${userId}`,
+      );
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  if (interaction.channel?.recipients?.some((u) => u.id === userId)) {
+    return true;
+  }
+  if (!interaction.channel_id) return false;
+  try {
+    const channel = await discord(env, `/channels/${interaction.channel_id}`);
+    return Boolean(channel?.recipients?.some((u) => u.id === userId));
+  } catch {
+    return false;
+  }
+}
 
 export async function handleLs(interaction, env, ctx) {
   const opts = Object.fromEntries(
@@ -31,6 +58,20 @@ export async function handleLs(interaction, env, ctx) {
 
   const targetId = String(opts.user || ownerId);
   const isOther = targetId !== ownerId;
+  if (isOther && !(await isUserInContext(interaction, env, targetId))) {
+    return json({
+      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      data: {
+        embeds: [
+          {
+            title: "User not available",
+            description: "User must be in this guild/group/DM.",
+          },
+        ],
+        flags: InteractionResponseFlags.EPHEMERAL,
+      },
+    });
+  }
   if (isOther && isPublic) {
     return json({
       type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
