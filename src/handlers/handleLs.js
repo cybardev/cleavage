@@ -106,7 +106,7 @@ export async function handleLs(interaction, env, ctx) {
         const prefix = alterPrefix(targetId);
         const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
         if (!keys.length) {
-          await editOriginal(env, interaction, "No alters registered.");
+          await editOriginal(env, interaction, "No alters to show.");
           return;
         }
 
@@ -121,7 +121,7 @@ export async function handleLs(interaction, env, ctx) {
           )
         ).filter((entry) => entry && (!isOther || !entry.alter.private));
         if (!alters.length) {
-          await editOriginal(env, interaction, "No alters registered.");
+          await editOriginal(env, interaction, "No alters to show.");
           return;
         }
         const lines = alters
