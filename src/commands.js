@@ -2,7 +2,7 @@ import { EVERYWHERE, TYPES } from "./helpers.js";
 
 const ADD_COMMAND = {
   name: "add",
-  description: "Add or update your alter.",
+  description: "Add or update an alter",
   ...EVERYWHERE,
   options: [
     {
@@ -41,7 +41,7 @@ const ADD_COMMAND = {
 
 const SAY_COMMAND = {
   name: "say",
-  description: "Send a message as your registered alter.",
+  description: "Send a message as your alter",
   ...EVERYWHERE,
   options: [
     {
@@ -74,7 +74,7 @@ const SAY_COMMAND = {
 
 const BE_COMMAND = {
   name: "be",
-  description: "Set your active alter.",
+  description: "Set your active alter",
   ...EVERYWHERE,
   options: [
     {
@@ -89,7 +89,7 @@ const BE_COMMAND = {
 
 const RM_COMMAND = {
   name: "rm",
-  description: "Remove your registered alter.",
+  description: "Remove an alter",
   ...EVERYWHERE,
   options: [
     {
@@ -104,7 +104,7 @@ const RM_COMMAND = {
 
 const LS_COMMAND = {
   name: "ls",
-  description: "List registered alters.",
+  description: "List alters",
   ...EVERYWHERE,
   options: [
     {
@@ -124,7 +124,7 @@ const LS_COMMAND = {
 
 const HELP_COMMAND = {
   name: "help",
-  description: "Show info about this app and commands.",
+  description: "Show app info and commands",
   ...EVERYWHERE,
   options: [
     {
