@@ -98,13 +98,19 @@ const RM_COMMAND = {
 
 const LS_COMMAND = {
   name: "ls",
-  description: "List your registered alters.",
+  description: "List registered alters.",
   ...EVERYWHERE,
   options: [
     {
       type: TYPES.boolean,
       name: "public",
       description: "Show the list publicly in chat (default: only you)",
+      required: false,
+    },
+    {
+      type: TYPES.user,
+      name: "user",
+      description: "Optional user whose alters to list (defaults to you)",
       required: false,
     },
   ],

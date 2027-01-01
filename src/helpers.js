@@ -2,6 +2,7 @@ export const TYPES = Object.freeze({
   attachment: 11,
   boolean: 5,
   string: 3,
+  user: 6,
 });
 
 // Installable to guilds and users; usable in guilds, bot DMs, and private channels.

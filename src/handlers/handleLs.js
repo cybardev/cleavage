@@ -29,6 +29,23 @@ export async function handleLs(interaction, env, ctx) {
     });
   }
 
+  const targetId = String(opts.user || ownerId);
+  if (targetId !== ownerId && isPublic) {
+    return json({
+      type: InteractionResponseType.CHANNEL_MESSAGE_WITH_SOURCE,
+      data: {
+        embeds: [
+          {
+            title: "Cannot list publicly",
+            description:
+              "Other users' alters can only be listed ephemerally.",
+          },
+        ],
+        flags: InteractionResponseFlags.EPHEMERAL,
+      },
+    });
+  }
+
   ctx.waitUntil(
     (async () => {
       try {
@@ -38,14 +55,14 @@ export async function handleLs(interaction, env, ctx) {
           return;
         }
 
-        const prefix = alterPrefix(ownerId);
+        const prefix = alterPrefix(targetId);
         const { keys = [] } = await env.ALTERS.list({ prefix, limit: 1000 });
         if (!keys.length) {
           await editOriginal(env, interaction, "No alters registered.");
           return;
         }
 
-        const activeName = await env.ALTERS.get(activeKey(ownerId));
+        const activeName = await env.ALTERS.get(activeKey(targetId));
         const alters = await Promise.all(
           keys.map(async (key) => {
             const name = decodeURIComponent(key.name.slice(prefix.length));
