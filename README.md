@@ -8,7 +8,7 @@ Minimal plural alter proxy Discord bot on Cloudflare Workers
 - `/say message:<text> [reply:<message link>] [attachment:<attachment>] [name:<name>]` — sends as your alter in server channels (or as an embed with alter name/avatar in DMs/group DMs). Uses active alter when `name` omitted; if none active, returns ephemeral error embed. If `reply` given, prepends `> re: <link>` line. Optional `attachment` forwards any attachment.
 - `/be name:<name>` — sets your active alter.
 - `/rm name:<name>` — deletes your alter from KV and R2. Idempotent: removing a missing alter still succeeds; clears active alter if it was active.
-- `/ls [public:<boolean>]` — lists your alters as `- ✅/⬜ [name](avatar_url) (pronouns) — description` (✅ active, ⬜ inactive). Default only invoker sees it; `public:true` shows it in chat.
+- `/ls [public:<boolean>] [user:<username>]` — lists alters as `- ✅/⬜ [name](avatar_url) (pronouns) — description` (✅ active, ⬜ inactive). Default lists yours and only invoker sees it; `public:true` shows it in chat. `user` lists another user's alters ephemerally only (`public:true` rejected).
 - `/help [public:<boolean>]` — shows the Discord app name, app description, and command list. Default only invoker sees it; `public:true` shows it in chat.
 
 Commands register for guild + user install and all contexts. `/add`, `/be`, and `/rm` work everywhere; `/say` uses webhooks in server channels and embed-author fallback in DMs/group DMs (Discord disallows webhooks there).
