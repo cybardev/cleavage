@@ -41,8 +41,7 @@ export async function handleSay(interaction, env, ctx) {
   const message = String(opts.message || "");
   const reply = String(opts.reply || "").trim();
   const body = reply ? `> re: ${reply}\n${message}` : message;
-  const attachment =
-    interaction.data.resolved?.attachments?.[opts.attachment];
+  const attachment = interaction.data.resolved?.attachments?.[opts.attachment];
   const ownerId = ownerIdOf(interaction);
 
   if (!message || !ownerId) {
@@ -152,9 +151,7 @@ export async function handleSay(interaction, env, ctx) {
         }
         await discord(env, `/webhooks/${webhook.id}/${webhook.token}`, {
           method: "POST",
-          body: file
-            ? payloadForm(payload, file)
-            : JSON.stringify(payload),
+          body: file ? payloadForm(payload, file) : JSON.stringify(payload),
         });
 
         await discord(env, `/webhooks/${webhook.id}/${webhook.token}`, {
@@ -171,12 +168,9 @@ export async function handleSay(interaction, env, ctx) {
             method: "DELETE",
           }).catch(() => {});
         }
-        await sendEphemeralError(
-          env,
-          interaction,
-          "Failed",
-          err.message,
-        ).catch(() => {});
+        await sendEphemeralError(env, interaction, "Failed", err.message).catch(
+          () => {},
+        );
       }
     })(),
   );

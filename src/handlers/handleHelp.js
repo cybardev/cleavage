@@ -45,9 +45,7 @@ export async function handleHelp(interaction, env, ctx) {
         const app = await discord(env, "/applications/@me");
         const commandLines = Object.values(SLASH_COMMANDS)
           .sort((a, b) => a.name.localeCompare(b.name))
-          .map(
-            (command) => `- **/${command.name}** — ${command.description}`,
-          );
+          .map((command) => `- **/${command.name}** — ${command.description}`);
         const sections = [];
         if (app?.description) sections.push(app.description);
         sections.push(`**Commands**\n${commandLines.join("\n")}`);

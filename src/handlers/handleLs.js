@@ -27,10 +27,7 @@ async function isUserInContext(interaction, env, userId) {
     );
     if (!guildInstalled) return "unverified";
     try {
-      await discord(
-        env,
-        `/guilds/${interaction.guild_id}/members/${userId}`,
-      );
+      await discord(env, `/guilds/${interaction.guild_id}/members/${userId}`);
       return "in";
     } catch (err) {
       return /:\s*404\b/.test(err.message) ? "out" : "unverified";
@@ -99,8 +96,7 @@ export async function handleLs(interaction, env, ctx) {
         embeds: [
           {
             title: "Cannot list publicly",
-            description:
-              "Other users' alters can only be listed ephemerally.",
+            description: "Other users' alters can only be listed ephemerally.",
           },
         ],
         flags: InteractionResponseFlags.EPHEMERAL,

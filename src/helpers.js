@@ -70,9 +70,7 @@ export const alterSummary = (name, alter) => {
 };
 
 export async function withinRateLimit(env, ownerId) {
-  const window = Math.floor(
-    Date.now() / (RATE_LIMIT_WINDOW_SECONDS * 1000),
-  );
+  const window = Math.floor(Date.now() / (RATE_LIMIT_WINDOW_SECONDS * 1000));
   const key = `ratelimit:${ownerId}:${window}`;
   const count = Number(await env.ALTERS.get(key)) || 0;
   if (count >= RATE_LIMIT_MAX) return false;
@@ -122,9 +120,7 @@ export const editOriginal = (env, interaction, content) =>
     body:
       content instanceof FormData
         ? content
-        : JSON.stringify(
-            typeof content === "string" ? { content } : content,
-          ),
+        : JSON.stringify(typeof content === "string" ? { content } : content),
   });
 
 export const deleteOriginal = (env, interaction) =>
@@ -132,12 +128,7 @@ export const deleteOriginal = (env, interaction) =>
     method: "DELETE",
   });
 
-export async function sendEphemeralError(
-  env,
-  interaction,
-  title,
-  description,
-) {
+export async function sendEphemeralError(env, interaction, title, description) {
   try {
     await discord(env, interactionWebhook(env, interaction), {
       method: "POST",
